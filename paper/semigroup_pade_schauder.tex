@@ -37,25 +37,35 @@
 
 \title[Diagonal Pad\'e approximants and conditional bases]{Instability of diagonal Pad\'e approximants of bounded semigroups and non-generation on conditional Schauder bases}
 
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\urladdr{https://github.com/dimaq12/semigroup-pade-schauder-lean}
+
 \subjclass[2020]{Primary: 47D06, 41A21; Secondary: 47A60, 46B15, 65J08}
 \keywords{Pad\'e approximation, operator semigroup, Hilbert space, Cayley transform, inverse generator, conditional basis, $\mathcal B$-calculus, formal verification}
-\date{\today}
+\date{December 2026}
 
 \begin{document}
 
 \begin{abstract}
-Lorist, Meyries and Veraar showed that the Crank--Nicolson scheme, that is, the
-$(1,1)$ Pad\'e approximant $r_{[1,1]}$ to the exponential, is unstable in operator norm for bounded
-$C_0$-semigroups on Hilbert space. We show that the same mechanism applies to every diagonal Pad\'e
-approximant $r_{[p,p]}$, $p\ge 1$: one has $(-1)^p r_{[p,p]}(z)=1-2p(p+1)/z+O(z^{-2})$ as $z\to\infty$, and with
-the corresponding scaling the finite-dimensional bases of Lorist, Meyries and Veraar produce families of
-generators with uniformly bounded semigroups for which the powers $r_{[p,p]}(hA)^m$ are not uniformly
-bounded. For the subdiagonal approximants $r_{[n,n+k]}$ we prove the Pad\'e--Wronskian identity for
-all orders and compute the defect $|Q(it)|^2-|P(it)|^2$ in closed form for $k=1,2,3$ and all $n$.
-Finally we answer a question of Zwart: for every conditional Schauder basis $(\varphi_k)$ of a
-complex Banach space, neither of the two diagonal operators with eigenvalues $-1\pm iy_k$,
-$y_1=1$, $y_{k+1}=y_k^2+1$, generates a $C_0$-semigroup. The main finite-dimensional statements
-are formalised in Lean~4 using Mathlib; we indicate precisely which steps are formalised.
+Lorist, Meyries, and Veraar recently established that the Crank--Nicolson scheme---that is, the
+$(1,1)$ Pad\'e approximant $r_{[1,1]}$ to the exponential---is unstable in operator norm for bounded
+$C_0$-semigroups on Hilbert spaces. In this paper we show that the same mechanism extends to every
+diagonal Pad\'e approximant $r_{[p,p]}$ ($p\ge 1$). More precisely, we observe that
+$(-1)^p r_{[p,p]}(z)=1-2p(p+1)/z+O(z^{-2})$ as $z\to\infty$, and prove that under the corresponding
+time rescaling the finite-dimensional conditional bases constructed by Lorist, Meyries, and Veraar
+yield families of generators of uniformly bounded $C_0$-semigroups for which the powers
+$r_{[p,p]}(hA)^m$ fail to be uniformly bounded; passing to an $\ell^2$-direct sum produces a single
+generator on a separable Hilbert space with $\sup_{m\ge 1}\|r_{[p,p]}(hA)^m\|=\infty$ at fixed step
+size $h>0$. Next, turning to the subdiagonal Pad\'e approximants $r_{[n,n+k]}$, we establish a
+general Pad\'e--Wronskian identity for all orders and compute the imaginary-axis defect
+$|Q_{n,n+k}(it)|^2-|P_{n,n+k}(it)|^2$ in closed form for $k=1,2,3$ and all $n\ge 0$. Finally, we
+answer a question posed by Zwart: for every conditional Schauder basis $(\varphi_k)$ of a complex
+Banach space, neither of the two diagonal operators with eigenvalues $-1\pm iy_k$, where $y_1=1$ and
+$y_{k+1}=y_k^2+1$, generates a $C_0$-semigroup, and we characterise the associated exponential
+variation condition by a uniform counting bound on the windows $[\sqrt s,s]$. The algebraic,
+finite-dimensional, and conditional-basis theorems are formalised in Lean~4 using Mathlib; we
+delineate precisely which steps are formalised and which are proved on paper.
 \end{abstract}
 
 \maketitle
@@ -63,465 +73,648 @@ are formalised in Lean~4 using Mathlib; we indicate precisely which steps are fo
 \section{Introduction}
 
 \subsection{Conventions}
-Throughout, as in Gomilko and Tomilov \cite{GomilkoTomilov2024Rational}, $-A$ denotes the
-generator of a bounded $C_0$-semigroup $(e^{-tA})_{t\ge0}$ on a Banach space $X$ (or a Hilbert space
-$H$), with domain $\dom(A)$, and $M:=\sup_{t\ge0}\|e^{-tA}\|$. Lorist, Meyries and Veraar
-\cite{LoristMeyriesVeraar2026Inverse} write the semigroup as $(e^{tA})_{t\ge0}$; whenever we
-quote their results we write $G$ for their generator, so that $G=-A$. For polynomials $P,Q$ with
-$\deg P=m$, $\deg Q=n$ and $Q(0)=1$, the $(m,n)$ Pad\'e approximant to the exponential $e^{-z}$
-is $r_{[m,n]}=P_{m,n}/Q_{m,n}$, where (see \cite[Section~IV.3]{Hairer1996Solving})
+Throughout the paper, following the conventions of Gomilko and Tomilov
+\cite{GomilkoTomilov2024Rational}, we write $-A$ for the generator of a bounded $C_0$-semigroup
+$(e^{-tA})_{t\ge0}$ on a complex Banach space $X$ (or a Hilbert space $H$), denote its domain by
+$\dom(A)$, and set $M:=\sup_{t\ge0}\|e^{-tA}\|<\infty$. By $\Lin(X)$ we denote the Banach algebra of
+all bounded linear operators on $X$. In contrast, Lorist, Meyries, and Veraar
+\cite{LoristMeyriesVeraar2026Inverse} write their semigroups in the form $(e^{tA})_{t\ge0}$;
+whenever we quote or adapt their constructions we denote their generator by $G$, so that the two
+conventions are related by $G=-A$.
+
+Given integers $m,n\ge 0$, the $(m,n)$ Pad\'e approximant to the exponential $e^{-z}$ is the unique
+rational function $r_{[m,n]}=P_{m,n}/Q_{m,n}$, with $\deg P_{m,n}=m$, $\deg Q_{m,n}=n$, and
+$Q_{m,n}(0)=1$, satisfying $e^{-z}-r_{[m,n]}(z)=O(|z|^{m+n+1})$ as $z\to 0$. Explicitly (see, for
+instance, \cite[Section~IV.3]{Hairer1996Solving}),
 \begin{equation}\label{pade}
 P_{m,n}(z)=\sum_{j=0}^{m}\frac{(m+n-j)!\,m!}{(m+n)!\,j!\,(m-j)!}(-z)^j,\qquad Q_{m,n}(z)=P_{n,m}(-z).
 \end{equation}
-Thus the first index is the degree of the numerator, as in \cite{GomilkoTomilov2024Rational}.
-In particular, with
+Thus the first index denotes the degree of the numerator, as in \cite{GomilkoTomilov2024Rational}.
+Along the diagonal $m=n=p$, writing
 \begin{equation}\label{diagcoef}
 P_p(z):=\sum_{k=0}^p c_{p,k}z^k,\qquad c_{p,k}:=\frac{(2p-k)!\,p!}{(2p)!\,k!\,(p-k)!},
 \end{equation}
-we have $r_{[p,p]}(z)=P_p(-z)/P_p(z)$. In the convention of \cite{LoristMeyriesVeraar2026Inverse}
-the Crank--Nicolson scheme is $\mathsf C_h(G)=(I+\tfrac h2G)(I-\tfrac h2G)^{-1}$, and
-$\mathsf C_h(G)=r_{[1,1]}(hA)$.
+we have $P_{p,p}(z)=P_p(-z)$, $Q_{p,p}(z)=P_p(z)$, and hence $r_{[p,p]}(z)=P_p(-z)/P_p(z)$. In the
+notation of \cite{LoristMeyriesVeraar2026Inverse}, the Crank--Nicolson one-step operator with step
+size $h>0$ is $\mathsf C_h(G)=(I+\tfrac h2G)(I-\tfrac h2G)^{-1}$, which under the identification
+$G=-A$ coincides with $r_{[1,1]}(hA)$.
 
-A rational function $r$ is $\mathcal A$-stable if it is holomorphic in $\C_+:=\{z:\Re z>0\}$ and
-$\sup_{z\in\C_+}|r(z)|\le1$. By the theorem of Ehle and of Wanner, Hairer and N{\o}rsett
-\cite{Ehle1973AStable,Wanner1978Order}, \cite[Theorem~IV.4.12]{Hairer1996Solving}, $r_{[m,n]}$ is
-$\mathcal A$-stable if and only if $m\le n\le m+2$. If $r$ is $\mathcal A$-stable, then
-$r(hA)$ is defined by the Hille--Phillips calculus and $\|r(hA)\|\le C(r)M$ for all $h>0$
-\cite{Brenner1979Rational,Hersh1979HighAccuracy}.
+Recall that a rational function $r$ is said to be \emph{$\mathcal A$-stable} if it is holomorphic in
+the open right half-plane $\C_+:=\{z\in\C:\Re z>0\}$ and satisfies $\sup_{z\in\C_+}|r(z)|\le1$. By a
+celebrated theorem of Ehle and of Wanner, Hairer, and N{\o}rsett
+\cite{Ehle1973AStable,Wanner1978Order} (see also \cite[Theorem~IV.4.12]{Hairer1996Solving}), the
+Pad\'e approximant $r_{[m,n]}$ is $\mathcal A$-stable if and only if $m\le n\le m+2$. Whenever $r$
+is $\mathcal A$-stable and $-A$ generates a bounded $C_0$-semigroup on $X$, the operator $r(hA)$ is
+well defined within the Hille--Phillips functional calculus and obeys $\|r(hA)\|\le C(r)M$ for all
+$h>0$; see \cite{Brenner1979Rational,Hersh1979HighAccuracy}.
 
 \subsection{Background}
-Brenner and Thom\'ee \cite{Brenner1979Rational} proved $\|r(tA/n)^n\|\le C M n^{1/2}$ on Banach
-spaces for every $\mathcal A$-stable $r$. On Hilbert spaces Gomilko and Tomilov
-\cite[Theorem~1.3]{GomilkoTomilov2024Rational} improved this to $C\pi M^2(1+\log n)$, and to
-$C\pi M^2$ when $|r(\infty)|<1$ \cite[Theorem~1.4]{GomilkoTomilov2024Rational}. Diagonal Pad\'e
-approximants satisfy $|r_{[p,p]}(\infty)|=1$, so they lie in the critical case. Lorist, Meyries and
-Veraar \cite[Theorem~1.4 and Corollary~1.5]{LoristMeyriesVeraar2026Inverse} showed that for
-$p=1$ the logarithmic factor cannot be removed in general: there is an exponentially stable
-semigroup on a Hilbert space for which $\|\mathsf C_h(G)^m\|$ grows at least like
-$(\log\log m)^\alpha$. Their construction rests on a finite-dimensional proposition
-\cite[Proposition~2.1]{LoristMeyriesVeraar2026Inverse}: for $\alpha\in[0,1)$ there are bases of
-$\C^{2n}$ with partial-sum projections bounded by $1+5\alpha/(1-\alpha)$ whose alternating sign
-multiplier has norm comparable to $n^\alpha$.
+The stability of time-stepping schemes of the form $r(tA/n)^n$ for bounded $C_0$-semigroups is a
+classical subject. On general Banach spaces, Brenner and Thom\'ee \cite{Brenner1979Rational} proved
+the stability estimate $\|r(tA/n)^n\|\le C(r) M n^{1/2}$ for every $\mathcal A$-stable rational
+function $r$, an exponent which cannot be improved in general. On Hilbert spaces, using the
+$\Bes$-functional calculus developed in \cite{BattyGomilkoTomilov2021BesovMathAnn}, Gomilko and
+Tomilov \cite[Theorem~1.3]{GomilkoTomilov2024Rational} improved this bound to
+$\|r(tA/n)^n\|\le C(r)\pi M^2(1+\log n)$, and showed furthermore that the logarithmic factor can be
+removed altogether whenever $|r(\infty)|<1$, yielding the uniform stability bound
+$\|r(tA/n)^n\|\le C(r)\pi M^2$ \cite[Theorem~1.4]{GomilkoTomilov2024Rational}.
+
+While the first and second subdiagonal Pad\'e approximants satisfy
+$r_{[n,n+1]}(\infty)=r_{[n,n+2]}(\infty)=0$ and therefore fall under the uniform stability regime on
+Hilbert spaces, every diagonal Pad\'e approximant satisfies $|r_{[p,p]}(\infty)|=1$ (indeed,
+$r_{[p,p]}(\infty)=(-1)^p$) and thus lies in the critical boundary case. For $p=1$, the question of
+whether the logarithmic factor in the Hilbert-space bound could be omitted was equivalent to the
+long-standing problem of power boundedness of the Cayley transform of a bounded $C_0$-semigroup
+generator, and closely tied to deLaubenfels' inverse generator problem. Very recently, Lorist,
+Meyries, and Veraar \cite[Theorem~1.4 and Corollary~1.5]{LoristMeyriesVeraar2026Inverse} settled
+both problems in the negative, constructing an exponentially stable $C_0$-semigroup on a separable
+Hilbert space for which $\|\mathsf C_h(G)^m\|$ grows at least like $(\log\log m)^\alpha$ as
+$m\to\infty$. At the heart of their argument lies an explicit finite-dimensional basis construction
+\cite[Proposition~2.1]{LoristMeyriesVeraar2026Inverse}: for each $\alpha\in[0,1)$ and $n\ge 1$,
+there exists a basis of $\C^{2n}$ whose partial-sum projections are bounded in Euclidean operator
+norm by $1+5\alpha/(1-\alpha)$, while its alternating sign multiplier has norm comparable to
+$n^\alpha$.
+
+In a companion note motivated by \cite{LoristMeyriesVeraar2026Inverse}, Zwart \cite{Zwart2026note}
+showed that the doubly exponential sequence $y_1=1$, $y_{k+1}=y_k^2+1$ already produces a direct
+counterexample to the inverse generator problem on any Hilbert space equipped with a conditional
+Schauder basis, up to passing between the eigenvalues $\mu_k=-1+iy_k$ and their complex conjugates
+$\overline{\mu_k}$, and raised the question of whether both resulting operators fail to generate a
+$C_0$-semigroup.
 
 \subsection{Results}
-\begin{enumerate}[(a)]
-\item (Section~\ref{sec:residue}.) $(-1)^p r_{[p,p]}(z)=1-2p(p+1)/z+O(z^{-2})$ as $z\to\infty$, and
-consequently $R_p(\pi\mu/(2p(p+1)m))^m\to e^{\pi\mu}$ for the function $R_p$ defined in
-\eqref{Rp}.
-\item (Section~\ref{sec:instab}.) For every $p\ge1$, $\alpha\in(0,1)$ and $h>0$ there is a family of
-generators $G_i$ on finite-dimensional Hilbert spaces with
-$\sup_{i,\,t\ge0}\|e^{tG_i}\|\le1+195\alpha/(1-\alpha)$ and
-$\sup_{i,m}\|r_{[p,p]}(-hG_i)^m\|=\infty$ (Corollary~\ref{cor:family}); taking direct sums, one
-generator on a separable Hilbert space with the same properties (Theorem~\ref{thm:single}).
-For $p=1$ this is a qualitative form of \cite[Corollary~1.5]{LoristMeyriesVeraar2026Inverse}.
-\item (Section~\ref{sec:subdiag}.) The identity $P'Q-PQ'+PQ=(-1)^p p!\,q!\,((p+q)!)^{-2}z^{p+q}$ for
-$P=P_{p,q}$, $Q=Q_{p,q}$ and all $p,q$, and closed forms of $|Q(it)|^2-|P(it)|^2$ on the first
-three subdiagonals $(p,q)=(n,n+k)$, $k=1,2,3$, for all $n$ (Theorem~\ref{thm:imag}); for $k=3$ the
-defect is negative exactly for $0<t^2<(n+1)(n+3)$.
-\item (Section~\ref{sec:zwart}.) An answer to the question raised in \cite[Section~2, remark
-(4)]{Zwart2026note} (Theorem~\ref{thm:zwart}), and a characterisation of the variation condition
-used in \cite[Section~4]{Zwart2026note} by a counting condition on the windows $[\sqrt s,s]$
-(Theorem~\ref{thm:window}).
-\end{enumerate}
-Section~\ref{sec:open} states two open problems on subdiagonal Pad\'e approximants.
+Let us now describe the main results of the paper in some detail.
+
+Our first goal is to show that the Hilbert-space instability discovered by Lorist, Meyries, and
+Veraar for the Crank--Nicolson scheme $r_{[1,1]}$ persists for diagonal Pad\'e approximants
+$r_{[p,p]}$ of arbitrary order $p\ge 1$. In Section~\ref{sec:residue}, we show that near infinity
+$r_{[p,p]}$ admits the asymptotic expansion
+$(-1)^p r_{[p,p]}(z)=1-2p(p+1)/z+O(|z|^{-2})$ as $z\to\infty$ (Lemma~\ref{lem:residue}). Thus the
+Crank--Nicolson residue constant $4$ is replaced for general $p$ by $2p(p+1)$, and in terms of the
+reflected rational function $R_p$ defined in \eqref{Rp} one obtains the exponential limit
+$R_p(\pi\mu/(2p(p+1)m))^m\to e^{\pi\mu}$ as $m\to\infty$ for every $\mu\in\C$
+(Proposition~\ref{prop:scalar}). Combining this scaling law with the finite-dimensional conditional
+bases of \cite{LoristMeyriesVeraar2026Inverse} and a self-contained variation estimate for
+super-lacunary unimodular sequences (Section~\ref{sec:tower}), we prove in Section~\ref{sec:instab}
+that for every $p\ge1$, $\alpha\in(0,1)$, and $h>0$ there exists a countable family of generators
+$(G_i)$ on finite-dimensional Hilbert spaces satisfying
+$\sup_{i,\,t\ge0}\|e^{tG_i}\|\le1+195\alpha/(1-\alpha)$ while
+$\sup_{i,m}\|r_{[p,p]}(-hG_i)^m\|=\infty$ (Corollary~\ref{cor:family}). Assembling these blocks into
+an $\ell^2$-direct sum yields a single closed, densely defined operator $A$ on a separable Hilbert
+space whose semigroup $(e^{-tA})_{t\ge 0}$ obeys the same uniform bound and satisfies
+$\sup_{m\ge 1}\|r_{[p,p]}(hA)^m\|=\infty$ (Theorem~\ref{thm:single}). For $p=1$, this recovers a
+qualitative form of \cite[Corollary~1.5]{LoristMeyriesVeraar2026Inverse}; for all $p\ge 1$, it
+implies via Proposition~\ref{prop:nocalc} that the $O(\log m)$ bound of
+\cite[Theorem~1.3]{GomilkoTomilov2024Rational} for $\|r_{[p,p]}(h\,\cdot)^m\|_{\Bes}$ cannot be
+improved to $O(1)$.
+
+In Section~\ref{sec:subdiag}, we turn to the algebraic structure of general and subdiagonal Pad\'e
+approximants $r_{[p,q]}=P_{p,q}/Q_{p,q}$. We prove the Pad\'e--Wronskian identity
+$P_{p,q}'Q_{p,q}-P_{p,q}Q_{p,q}'+P_{p,q}Q_{p,q}=(-1)^p p!\,q!\,((p+q)!)^{-2}z^{p+q}$ for all
+$p,q\ge 0$ (Theorem~\ref{thm:wronskian}) and deduce that $z^{p+q+1}$ divides the even defect
+polynomial $Q_{p,q}(z)Q_{p,q}(-z)-P_{p,q}(z)P_{p,q}(-z)$ (Proposition~\ref{prop:defect}). On the
+first three subdiagonals $(p,q)=(n,n+k)$, $k\in\{1,2,3\}$, this divisibility yields closed-form
+expressions for $|Q_{n,n+k}(it)|^2-|P_{n,n+k}(it)|^2$ valid for all $n\ge 0$ and $t\in\R$
+(Theorem~\ref{thm:imag}). In particular, while the defect is nonnegative on the first two
+subdiagonals, for $k=3$ it equals $(n!/(2n+3)!)^2 t^{2n+4}(t^2-(n+1)(n+3))$ and is strictly negative
+precisely when $0<t^2<(n+1)(n+3)$, exhibiting explicitly how $\mathcal A$-stability is lost across
+the Ehle boundary $q=p+2$.
+
+In Section~\ref{sec:zwart}, we resolve the question raised by Zwart in
+\cite[Section~2, Remark~(4)]{Zwart2026note}. We prove that for every conditional Schauder basis
+$(\varphi_k)$ of a complex Banach space $X$, neither the diagonal operator with eigenvalues
+$\mu_k=-1+iy_k$ ($y_1=1$, $y_{k+1}=y_k^2+1$) nor the conjugate operator with eigenvalues
+$\overline{\mu_k}$ generates a $C_0$-semigroup on $X$ (Theorem~\ref{thm:zwart}); in fact, any two
+operator families realising $e^{\mu_k t}$ and $e^{\overline{\mu_k}t}$ on the basis vectors blow up
+simultaneously at times arbitrarily close to $0$ (Lemma~\ref{lem:blowup}). In addition, we give a
+necessary and sufficient characterisation of the uniform exponential variation condition studied in
+\cite[Section~4]{Zwart2026note} in terms of a uniform bound on the number of frequencies lying in
+each window $[\sqrt s,s]$ for $s\ge 1$ (Theorem~\ref{thm:window}). Finally, Section~\ref{sec:open}
+formulates two open problems on uniform $\Bes$-norm and Hille--Phillips bounds for the subdiagonal
+Pad\'e sequences $(r_{[n,n+k]})_{n}$, complemented by numerical observations.
 
 \subsection{Formalisation}
-The statements marked with a Lean identifier are proved in Lean~4 (version 4.36.0)
-\cite{deMouraUllrich2021P34} using Mathlib \cite{Mathlib2020P34}; Appendix~\ref{app:lean} lists
-the identifiers together with their modules; in the text we give only the declaration names. All identifiers live in the namespace \lean{OperatorTheoryNotes.<Module>}, and
-the proofs use only the standard axioms \lean{propext}, \lean{Classical.choice} and
-\lean{Quot.sound}. Proposition~2.1 of \cite{LoristMeyriesVeraar2026Inverse} and its appendix are
-formalised in our module \lean{ToeplitzBasisConstruction}, independently of the authors' own
-formalisation \cite{Lorist2026InverseLean}. Two module names contain the word ``horocycle''; it
-refers to the fact that the points $\lambda_k=(-1+iy_k)^{-1}$ of Section~\ref{sec:instab} lie on
-the circle $|\lambda+\tfrac12|=\tfrac12$, which is tangent to the imaginary axis at $0$, and
-the corresponding modules contain the discrete translation model and the window variation
-criterion of Sections~\ref{sec:instab} and~\ref{sec:zwart}. Statements that are proved only on
-paper, and numerical observations, are labelled as such.
-The Lean sources are available at \url{https://github.com/dimaq12/semigroup-pade-schauder-lean} (companion library: \url{https://github.com/dimaq12/operator-theory-lean}).
+With a few explicitly noted exceptions, the algebraic, finite-dimensional, and Banach-space
+results of Sections~\ref{sec:prelim}--\ref{sec:zwart} have been formalised in the Lean~4 theorem
+prover (version 4.36.0) \cite{deMouraUllrich2021P34} using the Mathlib library
+\cite{Mathlib2020P34}. To keep the mathematical exposition uncluttered, we defer all Lean module and
+declaration names to Appendix~\ref{app:lean}, which provides a complete table matching each result
+in the text to its formal counterpart. All declarations reside in the namespace
+\lean{OperatorTheoryNotes.<Module>}, and every formalised theorem depends solely on the standard
+Lean axioms \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}.
+
+Proposition~2.1 of \cite{LoristMeyriesVeraar2026Inverse} together with its appendix is formalised in
+our module \lean{ToeplitzBasisConstruction}, independently of the authors' own Lean formalisation
+\cite{Lorist2026InverseLean}. Two module names in Appendix~\ref{app:lean} contain the word
+``horocycle''; this terminology reflects the geometric fact that the eigenvalues
+$\lambda_k=(-1+iy_k)^{-1}$ of Section~\ref{sec:tower} lie on the circle $|\lambda+\tfrac12|=\tfrac12$
+tangent to the imaginary axis at the origin, and the corresponding modules house the discrete
+multiplier model and the window variation criterion of Sections~\ref{sec:instab}
+and~\ref{sec:zwart}. Analytical steps carried out only on paper---most notably the passage from the
+finite-dimensional block family to an unbounded generator on an infinite-dimensional Hilbert direct
+sum in Theorem~\ref{thm:single}---as well as the numerical experiments in Section~\ref{sec:open},
+are explicitly identified as such both in the text and in Appendix~\ref{app:lean}. The Lean sources
+are available at \url{https://github.com/dimaq12/semigroup-pade-schauder-lean} (with the companion
+library \url{https://github.com/dimaq12/operator-theory-lean}).
 
 \section{Preliminaries}\label{sec:prelim}
 
+In this section we briefly recall the Banach algebra $\Bes$ underlying the Hilbert-space functional
+calculus of Batty, Gomilko, and Tomilov
+\cite{BattyGomilkoTomilov2021BesovMathAnn,GomilkoTomilov2024Rational}, together with an elementary
+norm property of Hilbert direct sums used in Section~\ref{sec:instab}.
+
 \subsection{The \texorpdfstring{$\mathcal B$}{B}-algebra}
-For a function $f$ holomorphic on $\C_+$ let
+For a function $f$ holomorphic on $\C_+$, we set
 \begin{gather*}
 \|f\|_{\infty}:=\sup_{z\in\C_+}|f(z)|,\qquad
 \|f\|_{\Bq}:=\int_0^\infty\sup_{\beta\in\R}|f'(\alpha+i\beta)|\,d\alpha,\\
 \|f\|_{\Bes}:=\|f\|_\infty+\|f\|_{\Bq},
 \end{gather*}
-and let $\Bes$ be the space of $f$ with $\|f\|_\Bes<\infty$
-\cite{BattyGomilkoTomilov2021BesovMathAnn}, \cite[Section~3]{GomilkoTomilov2024Rational}. For
-$f\in\Bes$ the limit $f(\infty):=\lim_{t\to+\infty}f(t)$ exists and $|f(\infty)|\le\|f\|_\infty$.
+and denote by $\Bes$ the space of all holomorphic functions $f$ on $\C_+$ for which
+$\|f\|_\Bes<\infty$; see \cite{BattyGomilkoTomilov2021BesovMathAnn} and
+\cite[Section~3]{GomilkoTomilov2024Rational}. For every $f\in\Bes$, the limit at infinity
+$f(\infty):=\lim_{t\to+\infty}f(t)$ exists in $\C$ and satisfies $|f(\infty)|\le\|f\|_\infty$.
 
-\begin{prop}[\lean{bNorm_mul_le}, \lean{bNorm_dilation}]\label{prop:besovalg}
-For $f,g\in\Bes$ one has $\|fg\|_\Bes\le\|f\|_\Bes\|g\|_\Bes$, and $\|f(t\,\cdot)\|_\Bes=\|f\|_\Bes$ for
-every $t>0$.
+The space $\Bes$ forms a Banach algebra under pointwise multiplication, and its norm is invariant
+under positive dilations. For completeness---and because these two elementary properties are part of
+our formalisation---we record the short proof.
+
+\begin{prop}\label{prop:besovalg}
+For all $f,g\in\Bes$ one has $\|fg\|_\Bes\le\|f\|_\Bes\|g\|_\Bes$, and $\|f(t\,\cdot)\|_\Bes=\|f\|_\Bes$
+for every $t>0$.
 \end{prop}
 \begin{proof}
-$\|fg\|_\infty\le\|f\|_\infty\|g\|_\infty$, and by the Leibniz rule
-$\sup_\beta|(fg)'(\alpha+i\beta)|\le\|f\|_\infty\sup_\beta|g'(\alpha+i\beta)|+\|g\|_\infty\sup_\beta|f'(\alpha+i\beta)|$;
-integrating in $\alpha$ gives $\|fg\|_{\Bq}\le\|f\|_\infty\|g\|_\Bq+\|g\|_\infty\|f\|_\Bq$, and the first claim
-follows. For the second, $\sup_\beta|t f'(t\alpha+it\beta)|=t\sup_\beta|f'(t\alpha+i\beta)|$, and the
-substitution $\alpha\mapsto t\alpha$ in the integral removes the factor $t$.
+We clearly have $\|fg\|_\infty\le\|f\|_\infty\|g\|_\infty$. Moreover, by the Leibniz rule,
+\[
+\sup_{\beta\in\R}|(fg)'(\alpha+i\beta)|\le\|f\|_\infty\sup_{\beta\in\R}|g'(\alpha+i\beta)|
++\|g\|_\infty\sup_{\beta\in\R}|f'(\alpha+i\beta)|
+\]
+for every $\alpha>0$; integrating with respect to $\alpha$ gives
+$\|fg\|_{\Bq}\le\|f\|_\infty\|g\|_\Bq+\|g\|_\infty\|f\|_\Bq$, from which the submultiplicativity of
+$\|\cdot\|_\Bes$ follows. For the dilation invariance, note that
+$\sup_{\beta\in\R}|t f'(t\alpha+it\beta)|=t\sup_{\beta\in\R}|f'(t\alpha+i\beta)|$, and the change of
+variables $\alpha\mapsto t\alpha$ in the integral removes the prefactor $t$.
 \end{proof}
 
-Let now $-A$ generate a $C_0$-semigroup of contractions on a Hilbert space $H$. By Plancherel's
-theorem, $\int_\R|\langle(\alpha+i\beta+A)^{-2}x,y\rangle|\,d\beta\le\pi\alpha^{-1}\|x\|\|y\|$ for
-$\alpha>0$ \cite[Section~4]{GomilkoTomilov2024Rational}. Hence, for $f\in\Bes$, the formula
+Suppose now that $-A$ generates a contractive $C_0$-semigroup on a Hilbert space $H$. An application
+of Plancherel's theorem to the Laplace-transform representation of the squared resolvent yields the
+weak $L^1$-estimate
+$\int_\R|\langle(\alpha+i\beta+A)^{-2}x,y\rangle|\,d\beta\le\pi\alpha^{-1}\|x\|\|y\|$ for all
+$\alpha>0$ and $x,y\in H$; see \cite[Section~4]{GomilkoTomilov2024Rational}. Consequently, for each
+$f\in\Bes$, the sesquilinear pairing
 \begin{equation}\label{bcalc}
 \langle f(A)x,y\rangle:=f(\infty)\langle x,y\rangle-\frac2\pi\int_0^\infty\!\!\int_\R\alpha\,
 f'(\alpha+i\beta)\,\langle(\alpha-i\beta+A)^{-2}x,y\rangle\,d\beta\,d\alpha
 \end{equation}
-defines a bounded operator on $H$, as in
+defines a bounded linear operator $f(A)\in\Lin(H)$, as shown in
 \cite[(4.10)]{BattyGomilkoTomilov2021BesovMathAnn} and \cite[Section~4]{GomilkoTomilov2024Rational}.
 
-\begin{prop}[\lean{norm_bCalculus_besovGenerator_le}]\label{prop:bcalc}
-If $-A$ generates a $C_0$-semigroup of contractions on a Hilbert space and $f\in\Bes$, then the
-double integral in \eqref{bcalc} converges absolutely and $\|f(A)\|\le\|f\|_\infty+2\|f\|_{\Bq}\le2\|f\|_\Bes$.
+\begin{prop}\label{prop:bcalc}
+If $-A$ generates a $C_0$-semigroup of contractions on a Hilbert space $H$ and $f\in\Bes$, then the
+double integral in \eqref{bcalc} converges absolutely for all $x,y\in H$ and defines an operator
+$f(A)\in\Lin(H)$ satisfying $\|f(A)\|\le\|f\|_\infty+2\|f\|_{\Bq}\le2\|f\|_\Bes$.
 \end{prop}
 \begin{proof}
-The integrand is continuous on $(0,\infty)\times\R$, since the resolvent is norm continuous on
-$\C_+$ by the resolvent identity. Since $|f'(\alpha+i\beta)|\le\sup_\beta|f'(\alpha+i\beta)|$, the
-Plancherel bound gives $\int_\R\alpha|f'(\alpha+i\beta)||\langle(\alpha-i\beta+A)^{-2}x,y\rangle|\,d\beta\le
-\pi\sup_\beta|f'(\alpha+i\beta)|\,\|x\|\|y\|$, and integration over $\alpha$ yields the bound
-$\pi\|f\|_\Bq\|x\|\|y\|$ for the double integral. The operator $f(A)$ is obtained from the bounded
-sesquilinear form by the Riesz representation theorem.
+The integrand in \eqref{bcalc} is continuous on $(0,\infty)\times\R$, because the resolvent is norm
+continuous on $\C_+$ by the first resolvent identity. Bounding $|f'(\alpha+i\beta)|$ on each
+vertical line by $\sup_{\gamma\in\R}|f'(\alpha+i\gamma)|$, we infer from the Plancherel estimate
+above that
+\[
+\int_\R\alpha\,|f'(\alpha+i\beta)|\,\bigl|\langle(\alpha-i\beta+A)^{-2}x,y\rangle\bigr|\,d\beta
+\le\pi\sup_{\gamma\in\R}|f'(\alpha+i\gamma)|\,\|x\|\|y\|.
+\]
+Integrating over $\alpha\in(0,\infty)$ bounds the double integral by $\pi\|f\|_\Bq\|x\|\|y\|$, and
+the operator $f(A)$ is then obtained from the resulting bounded sesquilinear form via the Riesz
+representation theorem.
 \end{proof}
 
 \begin{rem}
-That $f\mapsto f(A)$ is an algebra homomorphism with $(z+\lambda)^{-1}\mapsto(\lambda+A)^{-1}$,
-and that \eqref{bcalc} extends to all bounded semigroups on Hilbert spaces with the bound
-$|f(\infty)|+\pi M^2\|f\|_\Bq$, are proved in \cite{BattyGomilkoTomilov2021BesovMathAnn} and
-\cite[Section~4]{GomilkoTomilov2024Rational}; these facts are not part of our formalisation. For
-diagonal operators on $\ell^2$ the formal construction reduces to multiplication by
-$f(\lambda_k)$ (\lean{bCalculus_diagonal_apply_of_accretive}).
+The deeper facts that $f\mapsto f(A)$ is a Banach-algebra homomorphism mapping $(z+\lambda)^{-1}$ to
+$(\lambda+A)^{-1}$ for $\Re\lambda>0$, and that \eqref{bcalc} extends to arbitrary bounded
+$C_0$-semigroups on Hilbert spaces with the estimate $\|f(A)\|\le|f(\infty)|+\pi M^2\|f\|_\Bq$, are
+established in \cite{BattyGomilkoTomilov2021BesovMathAnn} and
+\cite[Section~4]{GomilkoTomilov2024Rational}; those arguments are not part of our Lean
+formalisation. In the special case of diagonal operators on $\ell^2$ with eigenvalues in
+$\overline{\C}_+$, our formal construction verifies directly that \eqref{bcalc} reduces to
+coordinatewise multiplication by $f(\lambda_k)$ (see Appendix~\ref{app:lean}).
 \end{rem}
 
 \subsection{Direct sums}
-Let $(E_i)_{i\in I}$ be Hilbert spaces and let $T_i\in \Lin(E_i)$ with $\sup_i\|T_i\|\le K$. The
-block-diagonal operator $\bigoplus_iT_i$ on the Hilbert direct sum $\bigoplus_iE_i$ has norm at
-most $K$, and $\|(\bigoplus_iT_i)^m\|\ge\|T_j^m\|$ for every $j$ and $m$. In particular, if
-$\sup_{i,m}\|T_i^m\|=\infty$, then $\bigoplus_iT_i$ is not power bounded
-(\lean{diagLp_not_powerBounded}).
+Let $(E_i)_{i\in I}$ be a family of Hilbert spaces and let $T_i\in \Lin(E_i)$ satisfy
+$\sup_{i\in I}\|T_i\|\le K<\infty$. Then the block-diagonal operator $T:=\bigoplus_{i\in I}T_i$
+acting on the $\ell^2$-direct sum $\bigoplus_{i\in I}E_i$ is bounded with $\|T\|\le K$, and its
+powers satisfy $\|T^m\|\ge\|T_j^m\|$ for every $j\in I$ and $m\ge 1$. In particular, whenever
+$\sup_{i\in I,\,m\ge 1}\|T_i^m\|=\infty$, the direct-sum operator $\bigoplus_{i\in I}T_i$ fails to
+be power bounded.
 
 \section{The residue at infinity of diagonal Pad\'e approximants}\label{sec:residue}
 
-Let $q_p(w):=w^pP_p(1/w)=\sum_{k=0}^pc_{p,k}w^{p-k}$, and define
+To extend the Crank--Nicolson counterexample of \cite{LoristMeyriesVeraar2026Inverse} to higher-order
+diagonal Pad\'e approximants $r_{[p,p]}$, we need to understand how high powers of $r_{[p,p]}$ act
+on large spectral parameters. Because the tower eigenvalues $\lambda_j=\mu_j^{-1}$ tend rapidly to
+$0$, rescaling the step size by a large multiple of $m$ pushes the arguments of $r_{[p,p]}$ towards
+$\infty$, so the relevant asymptotic parameter is the first-order expansion of $r_{[p,p]}(z)$ as
+$z\to\infty$.
+
+Recall the polynomial $P_p$ from \eqref{diagcoef}, set
+$q_p(w):=w^pP_p(1/w)=\sum_{k=0}^pc_{p,k}w^{p-k}$, and define the reflected rational function
 \begin{equation}\label{Rp}
 R_p(w):=\frac{q_p(w)}{q_p(-w)}.
 \end{equation}
-Since $q_p(0)=c_{p,p}>0$, $R_p$ is holomorphic near $0$ and $R_p(0)=1$. For $z\ne0$,
-$P_p(z)=z^pq_p(1/z)$, hence
+Since $q_p(0)=c_{p,p}>0$, the function $R_p$ is holomorphic in a neighbourhood of $0$ with
+$R_p(0)=1$. For every $z\ne0$ we have $P_p(z)=z^pq_p(1/z)$, and therefore
 \begin{equation}\label{RpPade}
-\frac{P_p(z)}{P_p(-z)}=(-1)^pR_p(1/z),\qquad\text{equivalently}\qquad
+\frac{P_p(z)}{P_p(-z)}=(-1)^pR_p(1/z),\quad\text{or equivalently}\quad
 (-1)^pr_{[p,p]}(z)=R_p(-1/z).
 \end{equation}
 
-\begin{lemma}[\lean{padeCoeff_ratio}, \lean{hasDerivAt_padeR}]\label{lem:residue}
-For $p\ge1$ one has $c_{p,p-1}=p(p+1)c_{p,p}$ and $R_p'(0)=2p(p+1)$. Consequently
+The derivative of $R_p$ at the origin determines the residue of $(-1)^p r_{[p,p]}(z)-1$ at infinity.
+
+\begin{lemma}\label{lem:residue}
+For every integer $p\ge1$ one has $c_{p,p-1}=p(p+1)c_{p,p}$ and $R_p'(0)=2p(p+1)$. Consequently,
 \[
 (-1)^p r_{[p,p]}(z)=1-\frac{2p(p+1)}{z}+O(|z|^{-2}),\qquad z\to\infty.
 \]
 \end{lemma}
 \begin{proof}
-From \eqref{diagcoef}, $c_{p,p}=p!/(2p)!$ and $c_{p,p-1}=(p+1)!\,p!/((2p)!\,(p-1)!)$, so
-$c_{p,p-1}/c_{p,p}=(p+1)!/(p-1)!=p(p+1)$. Since $q_p'(0)=c_{p,p-1}$, the quotient rule gives
-$R_p'(0)=(q_p'(0)q_p(0)+q_p(0)q_p'(0))/q_p(0)^2=2c_{p,p-1}/c_{p,p}=2p(p+1)$. The expansion follows from
-\eqref{RpPade}.
+From \eqref{diagcoef} we read off $c_{p,p}=p!/(2p)!$ and
+$c_{p,p-1}=(p+1)!\,p!/((2p)!\,(p-1)!)$, whence
+$c_{p,p-1}/c_{p,p}=(p+1)!/(p-1)!=p(p+1)$. Since $q_p'(0)=c_{p,p-1}$, differentiating \eqref{Rp} at
+$w=0$ gives
+\[
+R_p'(0)=\frac{q_p'(0)q_p(0)+q_p(0)q_p'(0)}{q_p(0)^2}=\frac{2c_{p,p-1}}{c_{p,p}}=2p(p+1).
+\]
+The asymptotic expansion as $z\to\infty$ now follows immediately from \eqref{RpPade}.
 \end{proof}
 
-For $p=1$ this is the expansion $-r_{[1,1]}(z)=1-4/z+O(z^{-2})$, that is
-$-r_{\rm CN}(w)=1+4/w+O(w^{-2})$ for $r_{\rm CN}(w)=r_{[1,1]}(-w)$, which underlies the choice
-$hq=4m/\pi$ in \cite{LoristMeyriesVeraar2026Inverse}.
+When $p=1$, Lemma~\ref{lem:residue} reduces to $-r_{[1,1]}(z)=1-4/z+O(z^{-2})$, or equivalently
+$-r_{\rm CN}(w)=1+4/w+O(w^{-2})$ for $r_{\rm CN}(w):=r_{[1,1]}(-w)$, which accounts for the scaling
+relation $hq=4m/\pi$ in \cite{LoristMeyriesVeraar2026Inverse}. Replacing $4$ by $2p(p+1)$ yields the
+following scalar exponential limit for all orders $p\ge 1$.
 
-\begin{prop}[\lean{padeR_pow_tendsto_exp}]\label{prop:scalar}
-For every $p\ge1$ and $\mu\in\C$,
+\begin{prop}\label{prop:scalar}
+For every integer $p\ge1$ and every $\mu\in\C$,
 \[
 \lim_{m\to\infty}R_p\Bigl(\frac{\pi\mu}{2p(p+1)m}\Bigr)^m=e^{\pi\mu}.
 \]
 \end{prop}
 \begin{proof}
-Put $c:=\pi\mu/(2p(p+1))$; the case $c=0$ is trivial. By Lemma~\ref{lem:residue},
-$m(R_p(c/m)-1)\to cR_p'(0)=\pi\mu$, and $(1+w_m/m)^m\to e^{w}$ whenever $w_m\to w$.
+Set $c:=\pi\mu/(2p(p+1))$; the case $c=0$ is immediate since $R_p(0)=1$. By
+Lemma~\ref{lem:residue}, we have $m(R_p(c/m)-1)\to cR_p'(0)=\pi\mu$ as $m\to\infty$, and the claim
+follows because $(1+w_m/m)^m\to e^{w}$ whenever $w_m\to w$ in $\C$.
 \end{proof}
 
 \section{Bases, tower generators and a variation bound}\label{sec:tower}
 
+We next assemble the finite-dimensional ingredients of our instability construction: the conditional
+bases of $\C^{2n}$ introduced by Lorist, Meyries, and Veraar, the doubly exponential tower of
+frequencies, and a uniform total-variation bound for the resulting semigroups.
+
 \subsection{The bases of Lorist, Meyries and Veraar}
-Fix $\alpha\in[0,1)$ and $n\ge1$. By \cite[Proposition~2.1]{LoristMeyriesVeraar2026Inverse}
-(formalised as \lean{toeplitz_basis}) there is a basis
-$(z_j)_{j=1}^{2n}$ of $\C^{2n}$, equipped with the Euclidean norm, such that the multipliers
-$\Delta_\xi z_j:=\xi_jz_j$, $\xi\in\C^{2n}$, satisfy
+Fix $\alpha\in[0,1)$ and an integer $n\ge1$. By \cite[Proposition~2.1]{LoristMeyriesVeraar2026Inverse},
+there exists a basis $(z_j)_{j=1}^{2n}$ of $\C^{2n}$ (equipped with the standard Euclidean norm)
+such that for every $\xi=(\xi_1,\dots,\xi_{2n})\in\C^{2n}$ the associated diagonal multiplier
+$\Delta_\xi\in\Lin(\C^{2n})$, defined by $\Delta_\xi z_j:=\xi_jz_j$ for $1\le j\le 2n$, satisfies
 \begin{align}
-\|\Delta_\xi\|&\le4n^\alpha\max_j|\xi_j|,\label{mult1}\\
-\|\Delta_\xi\|&\le\max_j|\xi_j|+\frac{5\alpha}{1-\alpha}\sum_{j=1}^{2n-1}|\xi_j-\xi_{j+1}|,\label{mult2}\\
+\|\Delta_\xi\|&\le4n^\alpha\max_{1\le j\le 2n}|\xi_j|,\label{mult1}\\
+\|\Delta_\xi\|&\le\max_{1\le j\le 2n}|\xi_j|+\frac{5\alpha}{1-\alpha}\sum_{j=1}^{2n-1}|\xi_j-\xi_{j+1}|,\label{mult2}\\
 \tfrac12n^\alpha&\le\|\Delta_\pm\|\le2n^\alpha,\qquad \Delta_\pm z_j:=(-1)^jz_j.\label{mult3}
 \end{align}
-The map $\xi\mapsto\Delta_\xi$ is an algebra homomorphism from $\C^{2n}$ (pointwise operations)
-into $\Lin(\C^{2n})$. Hence, for a rational function $r=P/Q$ and $\xi$ with $Q(\xi_j)\ne0$ for all
-$j$, one has $Q(\Delta_\xi)$ invertible and $P(\Delta_\xi)Q(\Delta_\xi)^{-1}=\Delta_{r(\xi)}$
-(\lean{padeOp_mult}); also
-$e^{t\Delta_\xi}=\Delta_{e^{t\xi}}$.
+The mapping $\xi\mapsto\Delta_\xi$ is a unital algebra homomorphism from $\C^{2n}$, endowed with
+coordinatewise operations, into $\Lin(\C^{2n})$. Consequently, for any rational function $r=P/Q$
+and any tuple $\xi\in\C^{2n}$ such that $Q(\xi_j)\ne0$ for all $1\le j\le 2n$, the operator
+$Q(\Delta_\xi)$ is invertible and $P(\Delta_\xi)Q(\Delta_\xi)^{-1}=\Delta_{r(\xi)}$; similarly,
+$e^{t\Delta_\xi}=\Delta_{e^{t\xi}}$ for all $t\in\R$.
 
 \subsection{The tower}
-Let $y_1=2$, $y_{k+1}=y_k^2+1$, $\mu_k:=-1+iy_k$ and $\lambda_k:=\mu_k^{-1}$, as in
-\cite[Section~2]{LoristMeyriesVeraar2026Inverse}. Define $G_n:=\Delta_\lambda\in\Lin(\C^{2n})$, that
-is $G_nz_j=\lambda_jz_j$, and $A_n:=-G_n$. Then $\Re\lambda_k=-(1+y_k^2)^{-1}<0$ and
+Following \cite[Section~2]{LoristMeyriesVeraar2026Inverse}, define the sequence $(y_k)_{k\ge 1}$
+recursively by $y_1=2$ and $y_{k+1}=y_k^2+1$, and put $\mu_k:=-1+iy_k$ and $\lambda_k:=\mu_k^{-1}$.
+For each $n\ge 1$, we consider the finite-dimensional generator
+$G_n:=\Delta_\lambda\in\Lin(\C^{2n})$ given by $G_nz_j=\lambda_jz_j$ ($1\le j\le 2n$), and set
+$A_n:=-G_n$. A direct computation shows that $\Re\lambda_k=-(1+y_k^2)^{-1}<0$ and
 \begin{equation}\label{horo}
 2\lambda_k+1=\frac{1+iy_k}{-1+iy_k},\qquad |2\lambda_k+1|=1,
 \end{equation}
-so the $\lambda_k$ lie on the circle $|\lambda+\frac12|=\frac12$. Since $y_{k+1}=y_k^2+1$ has
-the parity of $y_k+1$ and $y_1$ is even, $(-1)^{y_k}=(-1)^{k+1}$ and
+so that every eigenvalue $\lambda_k$ lies on the circle $|\lambda+\frac12|=\frac12$ tangent to the
+imaginary axis at $0$. Moreover, because $y_{k+1}=y_k^2+1$ always has the opposite parity to $y_k$
+and $y_1=2$ is even, the integers $y_k$ alternate in parity; thus $(-1)^{y_k}=(-1)^{k+1}$ and
 \begin{equation}\label{parity}
-e^{\pi\mu_k}=e^{-\pi}(-1)^{k+1}.
+e^{\pi\mu_k}=e^{-\pi}(-1)^{k+1},\qquad k\ge 1,
 \end{equation}
-Moreover $2^{2^{k-1}}\le y_k$ and $y_k+1\le 2^{2^{k}}$
-(\lean{tower_one_doubleLog_bounds}, in $0$-based
-indexing).
+which matches the alternating sign multiplier $\Delta_\pm$ up to the scalar factor $-e^{-\pi}$. An
+elementary induction also yields the doubly exponential bounds $2^{2^{k-1}}\le y_k$ and
+$y_k+1\le 2^{2^{k}}$ for all $k\ge 1$.
 
 \subsection{A variation bound for super-lacunary unimodular sequences}
+In view of \eqref{mult2}, bounding $\|e^{tG_n}\|$ uniformly in $n\ge 1$ and $t\ge 0$ reduces to
+controlling the total variation $\sum_k |e^{t\lambda_k}-e^{t\lambda_{k+1}}|$ uniformly in $t\ge 0$.
+By \eqref{horo}, we can write $t\lambda_k = w\zeta_k - |w|$ with $w=-t/2$ and a unimodular sequence
+$(\zeta_k)$ approaching $-1$ quadratically fast; the following self-contained lemma bounds the
+resulting variation under two simple chord conditions.
 
-\begin{lemma}[\lean{variation_le_of_superlacunary}]\label{lem:superlac}
-Let $(\zeta_k)_{k\ge1}$ be unimodular, and let $\rho_k:=|\zeta_k+1|>0$ satisfy
-$\rho_{k+1}\le\rho_k/2$ and $\rho_{k+1}\le2\rho_k^2$ for all $k$. Then for every $w\in\C$ and every
-$N$,
+\begin{lemma}\label{lem:superlac}
+Let $(\zeta_k)_{k\ge1}$ be a sequence of unimodular complex numbers, and suppose that the chord
+lengths $\rho_k:=|\zeta_k+1|>0$ satisfy $\rho_{k+1}\le\rho_k/2$ and $\rho_{k+1}\le2\rho_k^2$ for all
+$k\ge 1$. Then for every $w\in\C$ and every integer $N\ge 1$,
 \[
 \sum_{k=1}^N\bigl|e^{w\zeta_k-|w|}-e^{w\zeta_{k+1}-|w|}\bigr|\le39.
 \]
 \end{lemma}
 \begin{proof}
-We may assume $r:=|w|>0$. Put $\xi_k:=e^{w\zeta_k-r}$. Since $\Re(w\zeta_k)\le r$, $|\xi_k|\le1$. As
-$\exp$ is $1$-Lipschitz on $\{\Re\le0\}$,
+Without loss of generality we assume that $r:=|w|>0$, since for $w=0$ every term vanishes. Set
+$\xi_k:=e^{w\zeta_k-r}$. Because $\Re(w\zeta_k)\le r$, we have $|\xi_k|\le1$ for all $k$. Moreover,
+as the exponential function is $1$-Lipschitz on the closed left half-plane $\{\Re z\le0\}$,
 \begin{equation}\label{lip}
 |\xi_k-\xi_{k+1}|\le r|\zeta_k-\zeta_{k+1}|\le r(\rho_k+\rho_{k+1})\le\tfrac32r\rho_k .
 \end{equation}
-Call $k$ \emph{bad} if $|w\zeta_k-r|<r\rho_k/3$. If $k$ is not bad, then, writing $v=w\zeta_k$
-(so $|v|=r$ and $|v-r|^2=2r(r-\Re v)$), we get $r-\Re v\ge r\rho_k^2/18$ and hence
+Let us call an index $k$ \emph{bad} if $|w\zeta_k-r|<r\rho_k/3$. Whenever $k$ is not bad, writing
+$v=w\zeta_k$ (so that $|v|=r$ and $|v-r|^2=2r(r-\Re v)$) yields $r-\Re v\ge r\rho_k^2/18$, and hence
 \begin{equation}\label{good}
 |\xi_k|=e^{\Re v-r}\le e^{-r\rho_k^2/18}\le\frac{18}{r\rho_k^2}.
 \end{equation}
-There is at most one bad index: if $j<k$ were both bad, then $\rho_k\le\rho_j/2$ and
-$r(\rho_j-\rho_k)\le|w\zeta_j-w\zeta_k|<r(\rho_j+\rho_k)/3$, which gives $2\rho_j<4\rho_k$, a
-contradiction. Call $k$ \emph{large} if $r\rho_k^2>3$; as $(\rho_k)$ decreases, the large indices
-form an initial segment. For each $k$ we use: if $k$ is large,
-$|\xi_k-\xi_{k+1}|\le|\xi_k|+|\xi_{k+1}|$; if $k$ is not large and $r\rho_k\le6$, the bound
-\eqref{lip}; otherwise $|\xi_k-\xi_{k+1}|\le2$. We estimate the four resulting sums.
+Observe that there is at most one bad index: if $j<k$ were both bad, then $\rho_k\le\rho_j/2$ and
+\[
+r(\rho_j-\rho_k)\le\bigl||w\zeta_j+w|-|w\zeta_k+w|\bigr|\le|w\zeta_j-w\zeta_k|<r(\rho_j+\rho_k)/3,
+\]
+which implies $2\rho_j<4\rho_k$, a contradiction.
 
-(i) The numbers $r\rho_k$ decrease at least geometrically with ratio $\frac12$, so
-$\sum_{r\rho_k\le6}r\rho_k\le12$; this contributes at most $18$.
-
-(ii) There is at most one index $k$ that is not large with $r\rho_k>6$: if $j<k$ were two such
-indices, then $k-1\ge j$ is not large, and $r\rho_k\le2r\rho_{k-1}^2\le6$, a contradiction. This
-contributes at most $2$.
-
-(iii) $\sum_{k\ \rm large}|\xi_k|\le9$. Indeed, a large index is either the bad index (contributing
-at most $1$) or satisfies \eqref{good} with $18/(r\rho_k^2)<6$; the numbers $18/(r\rho_k^2)$
-increase at least by the factor $4$ from one index to the next, so their sum over the indices where
-they do not exceed $6$ is at most $6/(1-\frac14)=8$.
-
-(iv) $\sum_{k\ \rm large}|\xi_{k+1}|\le\sum_{k+1\ \rm large}|\xi_{k+1}|+1\le10$, since there is at
-most one large $k$ with $k+1$ not large, and $|\xi_{k+1}|\le1$.
-
-Altogether the sum is at most $18+2+9+10=39$.
+Next, call an index $k$ \emph{large} if $r\rho_k^2>3$; since $(\rho_k)$ is decreasing, the large
+indices form a (possibly empty) initial segment. To estimate $|\xi_k-\xi_{k+1}|$ for each
+$1\le k\le N$, we split according to size: if $k$ is large, we use
+$|\xi_k-\xi_{k+1}|\le|\xi_k|+|\xi_{k+1}|$; if $k$ is not large and $r\rho_k\le6$, we apply
+\eqref{lip}; otherwise we use the trivial bound $|\xi_k-\xi_{k+1}|\le2$. We now estimate the four
+resulting contributions separately:
+\begin{enumerate}[(i)]
+\item Since $r\rho_{k+1}\le r\rho_k/2$, the numbers $r\rho_k$ decrease at least geometrically with
+ratio $\frac12$. Consequently $\sum_{r\rho_k\le6}r\rho_k\le12$, so by \eqref{lip} the indices with
+$r\rho_k\le 6$ contribute at most $\frac32\cdot 12=18$.
+\item There is at most one index $k$ that is not large and satisfies $r\rho_k>6$: if $j<k$ were two
+such indices, then $k-1\ge j$ would also fail to be large, whence $r\rho_k\le2r\rho_{k-1}^2\le6$, a
+contradiction. Thus this transition case contributes at most $2$.
+\item Over the large indices we have $\sum_{k\ \rm large}|\xi_k|\le9$. Indeed, any large index is
+either the unique bad index (contributing at most $1$) or else satisfies \eqref{good} with
+$18/(r\rho_k^2)<6$; since the quantities $18/(r\rho_k^2)$ increase by at least a factor of $4$ at
+each step, their sum over those indices where they do not exceed $6$ is bounded by
+$6/(1-\frac14)=8$.
+\item Finally, $\sum_{k\ \rm large}|\xi_{k+1}|\le\sum_{k+1\ \rm large}|\xi_{k+1}|+1\le10$, because
+there is at most one large index $k$ for which $k+1$ is not large, and $|\xi_{k+1}|\le1$.
+\end{enumerate}
+Summing the four estimates bounds the total variation by $18+2+9+10=39$.
 \end{proof}
 
-\begin{prop}[\lean{norm_exp_towerGen_le}]\label{prop:sgbound}
-For $\alpha\in[0,1)$, $n\ge1$ and $t\ge0$,
+Applying Lemma~\ref{lem:superlac} to the eigenvalues of $G_n$ immediately yields a uniform semigroup
+bound across all dimensions $2n$.
+
+\begin{prop}\label{prop:sgbound}
+For all $\alpha\in[0,1)$, $n\ge1$, and $t\ge0$,
 \[
 \|e^{tG_n}\|\le1+\frac{195\,\alpha}{1-\alpha}.
 \]
 \end{prop}
 \begin{proof}
-Put $\zeta_k:=-(2\lambda_k+1)$, which is unimodular by \eqref{horo}, and $w:=-t/2$. Then
-$w\zeta_k-|w|=t\lambda_k$ and $\rho_k=|\zeta_k+1|=2|\lambda_k|$. From $|\lambda_k|^2=(1+y_k^2)^{-1}$ and
-$y_k\ge2$ one checks $|\lambda_{k+1}|\le|\lambda_k|/2$ and $|\lambda_{k+1}|\le4|\lambda_k|^2$, that
-is $\rho_{k+1}\le\rho_k/2$ and $\rho_{k+1}\le2\rho_k^2$. Lemma~\ref{lem:superlac} gives
-$\sum_k|e^{t\lambda_k}-e^{t\lambda_{k+1}}|\le39$, and \eqref{mult2} with $\xi_j=e^{t\lambda_j}$,
-$|\xi_j|\le1$, gives the claim.
+Set $\zeta_k:=-(2\lambda_k+1)$, which is unimodular by \eqref{horo}, and let $w:=-t/2$. Then
+$w\zeta_k-|w|=t\lambda_k$ and $\rho_k=|\zeta_k+1|=2|\lambda_k|$. Using $|\lambda_k|^2=(1+y_k^2)^{-1}$
+together with $y_{k+1}=y_k^2+1$ and $y_k\ge2$, one readily checks that
+$|\lambda_{k+1}|\le|\lambda_k|/2$ and $|\lambda_{k+1}|\le4|\lambda_k|^2$, or equivalently
+$\rho_{k+1}\le\rho_k/2$ and $\rho_{k+1}\le2\rho_k^2$. Lemma~\ref{lem:superlac} therefore gives
+$\sum_{j=1}^{2n-1}|e^{t\lambda_j}-e^{t\lambda_{j+1}}|\le39$, and substituting $\xi_j=e^{t\lambda_j}$
+(with $|\xi_j|\le1$) into \eqref{mult2} yields the stated estimate.
 \end{proof}
 
 \begin{rem}
-Lorist, Meyries and Veraar prove the sharper variation bound $8$
-\cite[(2.5)]{LoristMeyriesVeraar2026Inverse}, which gives $1+40\alpha/(1-\alpha)$ in
-Proposition~\ref{prop:sgbound}. The constant $39$ is the one in the formal proof, which uses only
-\eqref{horo} and the two chord conditions of Lemma~\ref{lem:superlac}.
+In \cite[(2.5)]{LoristMeyriesVeraar2026Inverse}, Lorist, Meyries, and Veraar obtain the sharper
+variation constant $8$, which leads to the bound $1+40\alpha/(1-\alpha)$ in
+Proposition~\ref{prop:sgbound}. The constant $39$ above comes from our formalised proof, which relies
+only on \eqref{horo} and the two abstract chord inequalities of Lemma~\ref{lem:superlac}.
 \end{rem}
 
 \section{Instability of diagonal Pad\'e approximants}\label{sec:instab}
 
-\begin{thm}[\lean{padeOp_towerGen_pow_eventually_ge}]\label{thm:block}
-Let $p\ge1$, $\alpha\in[0,1)$, $n\ge1$, and $\tau_m:=2p(p+1)m/\pi$. Then for all sufficiently large
-$m$, $P_p(\tau_mA_n)$ is invertible and
+We are now ready to combine the asymptotic formula of Section~\ref{sec:residue} with the tower
+generators $A_n=-G_n$ of Section~\ref{sec:tower}. Choosing the time parameter
+$\tau_m=2p(p+1)m/\pi$ aligns the $m$-th power of $r_{[p,p]}(\tau_m A_n)$ on the basis $(z_j)$ with
+the alternating phases $e^{\pi\mu_j}=e^{-\pi}(-1)^{j+1}$, forcing the operator norm to grow at least
+like $n^\alpha$.
+
+\begin{thm}\label{thm:block}
+Let $p\ge1$, $\alpha\in[0,1)$, and $n\ge1$, and set $\tau_m:=2p(p+1)m/\pi$ for $m\ge 1$. Then for
+all sufficiently large $m$, the operator $P_p(\tau_mA_n)$ is invertible and
 \[
 \bigl\|r_{[p,p]}(\tau_mA_n)^m\bigr\|\ge\frac{e^{-\pi}}{4}\,n^\alpha .
 \]
 \end{thm}
 \begin{proof}
-Note that $r_{[p,p]}(\tau A_n)=P_p(\tau G_n)P_p(-\tau G_n)^{-1}$. Fix $j\le2n$ and put
-$w_{m}:=\pi\mu_j/(2p(p+1)m)=1/(\tau_m\lambda_j)$. Since $q_p(0)\ne0$ and $w_m\to0$, we have
-$P_p(-\tau_m\lambda_j)=(-\tau_m\lambda_j)^pq_p(-w_m)\ne0$ for large $m$, and by \eqref{RpPade}
+Observe first that $r_{[p,p]}(\tau A_n)=P_p(\tau G_n)P_p(-\tau G_n)^{-1}$ whenever $P_p(-\tau G_n)$
+is invertible. For each $1\le j\le2n$, put $w_{m,j}:=\pi\mu_j/(2p(p+1)m)=1/(\tau_m\lambda_j)$. Since
+$q_p(0)\ne0$ and $w_{m,j}\to0$ as $m\to\infty$, we have
+$P_p(-\tau_m\lambda_j)=(-\tau_m\lambda_j)^pq_p(-w_{m,j})\ne0$ for all sufficiently large $m$, and
+\eqref{RpPade} gives
 \[
-\Bigl(\frac{P_p(\tau_m\lambda_j)}{P_p(-\tau_m\lambda_j)}\Bigr)^m=(-1)^{pm}R_p(w_m)^m .
+\Bigl(\frac{P_p(\tau_m\lambda_j)}{P_p(-\tau_m\lambda_j)}\Bigr)^m=(-1)^{pm}R_p(w_{m,j})^m .
 \]
-By Proposition~\ref{prop:scalar}, $R_p(w_m)^m\to e^{\pi\mu_j}$. Let $\ep:=e^{-\pi}/16$ and choose $m$
-so large that $|R_p(w_m)^m-e^{\pi\mu_j}|\le\ep$ for all $j\le2n$. By the multiplier calculus,
-$r_{[p,p]}(\tau_mA_n)^m=(-1)^{pm}\Delta_{\xi}$ with $\xi_j=R_p(w_m)^m$. By \eqref{parity},
-$\Delta_{e^{\pi\mu}}=-e^{-\pi}\Delta_\pm$, so $\|\Delta_{e^{\pi\mu}}\|\ge e^{-\pi}n^\alpha/2$ by
-\eqref{mult3}, while $\|\Delta_\xi-\Delta_{e^{\pi\mu}}\|\le4n^\alpha\ep=e^{-\pi}n^\alpha/4$ by
-\eqref{mult1}. The triangle inequality completes the proof.
+By Proposition~\ref{prop:scalar}, $R_p(w_{m,j})^m\to e^{\pi\mu_j}$ as $m\to\infty$ for each
+$1\le j\le 2n$. Fix $\ep:=e^{-\pi}/16$ and choose $m$ large enough so that
+$|R_p(w_{m,j})^m-e^{\pi\mu_j}|\le\ep$ simultaneously for all $1\le j\le2n$. By the multiplier
+homomorphism property on $(z_j)$, we then have $r_{[p,p]}(\tau_mA_n)^m=(-1)^{pm}\Delta_{\xi}$ with
+$\xi_j:=R_p(w_{m,j})^m$. Now \eqref{parity} implies that $\Delta_{e^{\pi\mu}}=-e^{-\pi}\Delta_\pm$,
+whence $\|\Delta_{e^{\pi\mu}}\|\ge \tfrac12 e^{-\pi}n^\alpha$ by \eqref{mult3}, whereas
+$\|\Delta_\xi-\Delta_{e^{\pi\mu}}\|\le4n^\alpha\ep=\tfrac14 e^{-\pi}n^\alpha$ by \eqref{mult1}. The
+reverse triangle inequality gives $\|\Delta_\xi\|\ge \tfrac14 e^{-\pi}n^\alpha$, completing the
+proof.
 \end{proof}
 
-\begin{cor}[\lean{diagonal_pade_unbounded_all_orders_hilbert}]\label{cor:family}
-Let $p\ge1$, $\alpha\in(0,1)$ and $h>0$. For $i=(n,m)\in\N\times\N$ let
+Rescaling time so that $\tau_m$ corresponds to a fixed step size $h>0$ produces a countable family
+of finite-dimensional generators whose semigroups are uniformly bounded, whereas the powers of
+$r_{[p,p]}$ at step size $h$ are not.
+
+\begin{cor}\label{cor:family}
+Let $p\ge1$, $\alpha\in(0,1)$, and $h>0$. For each pair $i=(n,m)\in\N\times\N$, define
 $G_i:=\frac{2p(p+1)m}{\pi h}\,G_{n+1}$ on $\C^{2(n+1)}$. Then
 \[
-\sup_{i}\ \sup_{t\ge0}\|e^{tG_i}\|\le1+\frac{195\,\alpha}{1-\alpha}\qquad\text{and}\qquad
-\sup_{i=(n,m)}\bigl\|r_{[p,p]}(-hG_i)^m\bigr\|=\infty .
+\sup_{i\in\N\times\N}\ \sup_{t\ge0}\|e^{tG_i}\|\le1+\frac{195\,\alpha}{1-\alpha}\qquad\text{and}\qquad
+\sup_{i=(n,m)\in\N\times\N}\bigl\|r_{[p,p]}(-hG_i)^m\bigr\|=\infty .
 \]
 \end{cor}
 \begin{proof}
-The first bound is Proposition~\ref{prop:sgbound} applied to the time $t\cdot2p(p+1)m/(\pi h)$.
-Since $-hG_{(n,m)}=\tau_mA_{n+1}$, Theorem~\ref{thm:block} gives, for each $n$, some $m$ with
-$\|r_{[p,p]}(-hG_{(n,m)})^m\|\ge e^{-\pi}(n+1)^\alpha/4$, and $(n+1)^\alpha\to\infty$.
+The uniform semigroup bound is an immediate consequence of Proposition~\ref{prop:sgbound} applied at
+the rescaled time $t\cdot2p(p+1)m/(\pi h)\ge 0$. On the other hand, since
+$-hG_{(n,m)}=\tau_mA_{n+1}$, Theorem~\ref{thm:block} guarantees for every $n\in\N$ the existence of
+an integer $m\ge 1$ such that $\|r_{[p,p]}(-hG_{(n,m)})^m\|\ge \tfrac14 e^{-\pi}(n+1)^\alpha$, which
+diverges as $n\to\infty$ because $\alpha>0$.
 \end{proof}
 
-The passage from the family to a single generator is standard; it is carried out on paper.
+Passing from the finite-dimensional family of Corollary~\ref{cor:family} to a single unbounded
+generator on a separable Hilbert space is a standard direct-sum argument, which we carry out on
+paper.
 
 \begin{thm}\label{thm:single}
-Let $p\ge1$, $\alpha\in(0,1)$ and $h>0$. There is a closed, densely defined operator $A$ on a
-separable Hilbert space $H$ such that $-A$ generates a $C_0$-semigroup with
-$\sup_{t\ge0}\|e^{-tA}\|\le1+195\alpha/(1-\alpha)$, and
+Let $p\ge1$, $\alpha\in(0,1)$, and $h>0$. There exists a closed, densely defined linear operator $A$
+on a separable Hilbert space $H$ such that $-A$ generates a bounded $C_0$-semigroup satisfying
+$\sup_{t\ge0}\|e^{-tA}\|\le1+195\alpha/(1-\alpha)$, while
 \[
 \sup_{m\ge1}\bigl\|r_{[p,p]}(hA)^m\bigr\|=\infty .
 \]
 \end{thm}
 \begin{proof}
-Let $H:=\bigoplus_iE_i$ be the Hilbert direct sum of $E_i=\C^{2(n+1)}$, $i=(n,m)$, and let
-$A:=\bigoplus_i(-G_i)$ with domain $\{x:\sum_i\|G_ix_i\|^2<\infty\}$, where $G_i$ are as in
-Corollary~\ref{cor:family}. The operators $T(t):=\bigoplus_ie^{tG_i}$ are bounded by
-$K:=1+195\alpha/(1-\alpha)$ (see the paragraph on direct sums in Section~\ref{sec:prelim}; this step and the semigroup law are formalised
-as \lean{norm_blockSemigroup_le} and
-\lean{blockSemigroup_add}). Strong continuity
-follows from the uniform bound and the density of finitely supported vectors, and a direct
-computation on finitely supported vectors shows that the generator of $(T(t))$ is $-A$. For
-$\Re\lambda>0$ we have $(\lambda+A)^{-1}=\bigoplus_i(\lambda-G_i)^{-1}$, and
-$\|(\lambda+A)^{-j}\|\le K(\Re\lambda)^{-j}$.
+Let $H:=\bigoplus_{i}E_i$ be the Hilbert $\ell^2$-direct sum of the finite-dimensional spaces
+$E_i:=\C^{2(n+1)}$ indexed by $i=(n,m)\in\N\times\N$, and define the diagonal operator
+$A:=\bigoplus_i(-G_i)$ on the domain $\dom(A):=\{x=(x_i)\in H:\sum_i\|G_ix_i\|^2<\infty\}$, where
+$G_i$ are as in Corollary~\ref{cor:family}. By Corollary~\ref{cor:family} and the direct-sum
+discussion in Section~\ref{sec:prelim}, the block-diagonal operators $T(t):=\bigoplus_ie^{tG_i}$
+($t\ge 0$) satisfy $\|T(t)\|\le K:=1+195\alpha/(1-\alpha)$ and obey the semigroup law (see
+Appendix~\ref{app:lean}). Strong continuity of $(T(t))_{t\ge 0}$ follows from this uniform norm
+bound together with strong continuity on the dense subspace of finitely supported vectors, and a
+routine verification shows that the generator of $(T(t))_{t\ge 0}$ coincides with $-A$. In
+particular, for every $\lambda\in\C_+$ we have $(\lambda+A)^{-1}=\bigoplus_i(\lambda-G_i)^{-1}$ and
+$\|(\lambda+A)^{-l}\|\le K(\Re\lambda)^{-l}$ for all $l\ge 1$.
 
-Since $r:=r_{[p,p]}$ is $\mathcal A$-stable, its poles $z_1,\dots,z_s$ lie in the open left
-half-plane, and the partial fraction decomposition
-$r(z)=r(\infty)+\sum_{k,l}a_{kl}(z-z_k)^{-l}$ gives
+Now since $r:=r_{[p,p]}$ is $\mathcal A$-stable, all of its poles $z_1,\dots,z_s$ lie in the open
+left half-plane $\{\Re z<0\}$. Expanding $r$ in partial fractions as
+$r(z)=r(\infty)+\sum_{k,l}a_{kl}(z-z_k)^{-l}$, we see that within the functional calculus for $A$,
 \[
 r(hA)=r(\infty)I+\sum_{k,l}a_{kl}h^{-l}\bigl(-z_k/h+A\bigr)^{-l}
 =\bigoplus_i r(-hG_i),
 \]
-a bounded operator with $\|r(hA)\|\le|r(\infty)|+K\sum_{k,l}|a_{kl}||\Re z_k|^{-l}$. Hence
-$r(hA)^m=\bigoplus_ir(-hG_i)^m$ and $\|r(hA)^m\|\ge\|r(-hG_i)^m\|$ for every $i$. By
-Corollary~\ref{cor:family}, $\sup_m\|r(hA)^m\|=\infty$.
+which defines a bounded operator on $H$ with
+$\|r(hA)\|\le|r(\infty)|+K\sum_{k,l}|a_{kl}|\,|\Re z_k|^{-l}<\infty$. Consequently,
+$r(hA)^m=\bigoplus_ir(-hG_i)^m$ and therefore $\|r(hA)^m\|\ge\|r(-hG_i)^m\|$ for every index $i$ and
+every $m\ge 1$. Invoking Corollary~\ref{cor:family}, we conclude that
+$\sup_{m\ge 1}\|r(hA)^m\|=\infty$.
 \end{proof}
 
 \begin{rem}\label{rem:single}
 For $p=1$, Theorem~\ref{thm:single} is a qualitative consequence of
-\cite[Theorem~1.4 and Corollary~1.5]{LoristMeyriesVeraar2026Inverse}, which provide one
-exponentially stable semigroup that works for all $h>0$, together with a lower bound
-$\gtrsim(\log\log m)^\alpha$. We do not obtain rates for $p\ge2$; the step size $h$ in
-Theorem~\ref{thm:single} is fixed. The formal statement
-\lean{blockPade_directSum_not_powerBounded} is the
-last sentence of the proof, under the hypothesis $\sup_i\|r(-hG_i)\|<\infty$, which is established
-above on paper.
+\cite[Theorem~1.4 and Corollary~1.5]{LoristMeyriesVeraar2026Inverse}, where a single exponentially
+stable semigroup is constructed that exhibits instability simultaneously for all step sizes $h>0$,
+with the explicit quantitative lower bound $\|\mathsf C_h(G)^m\|\gtrsim(\log\log m)^\alpha$. Here we
+do not pursue growth rates for $p\ge2$, and the step size $h>0$ in Theorem~\ref{thm:single} is fixed
+in advance. As recorded in Appendix~\ref{app:lean}, the final deduction of non-power-boundedness of
+$\bigoplus_i r(-hG_i)$ is formalised in Lean, but only under the hypothesis
+$\sup_i\|r(-hG_i)\|<\infty$; this uniform bound, and the identification of $r(hA)$ with
+$\bigoplus_i r(-hG_i)$ via partial fractions, are proved above on paper only.
 \end{rem}
 
-The next statement explains why no uniformly bounded functional calculus defined on an algebra
-containing $r_{[p,p]}(h\,\cdot)$ with bounded powers can apply to the family of
-Corollary~\ref{cor:family}. It is the mechanism of the estimate $\|\Phi(V)^n\|\le C\|V^n\|$ used
-by Arnold and Le Merdy \cite{ArnoldLeMerdy2023}.
+Corollary~\ref{cor:family} also implies an abstract obstruction for any functional calculus that is
+uniformly bounded across the generators $(-G_i)$: no normed algebra admitting such a uniform
+homomorphism can control the powers of $r_{[p,p]}(h\,\cdot)$. This reflects the transference
+estimate $\|\Phi(V)^m\|\le C\|V^m\|$ employed, for example, by Arnold and Le Merdy
+\cite{ArnoldLeMerdy2023}.
 
-\begin{prop}[\lean{not_bddAbove_norm_pow_of_uniform_calculus}]\label{prop:nocalc}
-Let $\mathcal A$ be a normed ring, $v\in\mathcal A$, and let $\Phi_i:\mathcal A\to\Lin(E_i)$ be ring
-homomorphisms with $\|\Phi_i(x)\|\le C\|x\|$ and $\Phi_i(v)=r_{[p,p]}(-hG_i)$ for all $i$, where
-$G_i$ is as in Corollary~\ref{cor:family}. Then $\sup_m\|v^m\|=\infty$.
+\begin{prop}\label{prop:nocalc}
+Let $\mathcal A$ be a normed ring, let $v\in\mathcal A$, and suppose that
+$\Phi_i:\mathcal A\to\Lin(E_i)$ is a family of ring homomorphisms satisfying
+$\|\Phi_i(x)\|\le C\|x\|$ for all $x\in\mathcal A$ and $\Phi_i(v)=r_{[p,p]}(-hG_i)$ for every
+$i\in\N\times\N$, where $G_i$ are the generators of Corollary~\ref{cor:family}. Then
+$\sup_{m\ge 1}\|v^m\|=\infty$.
 \end{prop}
 \begin{proof}
-$\|r_{[p,p]}(-hG_i)^m\|=\|\Phi_i(v^m)\|\le C\|v^m\|$, and the left-hand side is unbounded in $(i,m)$.
+For every index $i$ and integer $m\ge 1$, the homomorphism property yields
+$\|r_{[p,p]}(-hG_i)^m\|=\|\Phi_i(v^m)\|\le C\|v^m\|$; since the left-hand side is unbounded over
+$(i,m)$ by Corollary~\ref{cor:family}, it follows that $\sup_{m\ge 1}\|v^m\|=\infty$.
 \end{proof}
 
 \begin{rem}
-For bounded semigroups on Hilbert spaces the $\Bes$-calculus is such a homomorphism with
-$C=\pi K^2$ \cite{BattyGomilkoTomilov2021BesovMathAnn,GomilkoTomilov2024Rational}. Thus
-Proposition~\ref{prop:nocalc} is consistent with, and implies, the unboundedness of
-$\|r_{[p,p]}(h\,\cdot)^m\|_\Bes$ as $m\to\infty$; the bound $O(\log m)$ of
-\cite[Theorem~1.3]{GomilkoTomilov2024Rational} cannot be replaced by $O(1)$ for diagonal Pad\'e
-approximants of any order.
+For generators of bounded $C_0$-semigroups on Hilbert spaces with uniform bound $K$, the
+$\Bes$-calculus provides a homomorphism with constant $C=\pi K^2$
+\cite{BattyGomilkoTomilov2021BesovMathAnn,GomilkoTomilov2024Rational}. Proposition~\ref{prop:nocalc}
+therefore implies that $\sup_{m\ge 1}\|r_{[p,p]}(h\,\cdot)^m\|_\Bes=\infty$; in particular, the
+logarithmic upper bound $O(\log m)$ of \cite[Theorem~1.3]{GomilkoTomilov2024Rational} cannot be
+improved to $O(1)$ for diagonal Pad\'e approximants of any order $p\ge 1$.
 \end{rem}
 
 \begin{rem}[Geometric frequencies]\label{rem:geom}
-The double-exponential growth of $y_k$ cannot be replaced by geometric growth in this
-construction. Let $\lambda'_k:=(-1+i3^k)^{-1}$ and $G_n^{\rm geo}z_j:=\lambda'_{j+2n+2}z_j$,
-$1\le j\le2n$. Since $3^k\equiv(-1)^k\pmod4$, at $t_n=\frac\pi2 3^{4n+2}$ every phase
-$e^{t_n\lambda'_{k}}$ lies within $\pi/81$ of $-i(-1)^{k}$, and \eqref{mult1}, \eqref{mult3} give
-$\|e^{t_nG_n^{\rm geo}}\|\ge n^\alpha/4$, although $\Re\lambda'_k<0$ for all $k$
-(\lean{three_pow_phase_lock_block_lower}). Hence these
-blocks admit no uniform semigroup bound when $\alpha>0$
-(\lean{three_pow_phase_lock_not_uniformly_bounded}).
+It is worth emphasising that the doubly exponential growth of $(y_k)$ cannot be relaxed to
+geometric growth in this construction. Indeed, consider $\lambda'_k:=(-1+i3^k)^{-1}$ and define
+$G_n^{\rm geo}z_j:=\lambda'_{j+2n+2}z_j$ for $1\le j\le2n$. Because $3^k\equiv(-1)^k\pmod4$, at the
+time $t_n:=\frac\pi2 3^{4n+2}$ every exponential factor $e^{t_n\lambda'_{k}}$ ($2n+3\le k\le 4n+2$)
+lies within distance $\pi/81$ of $-i(-1)^{k}$. Combining \eqref{mult1} and \eqref{mult3} then yields
+$\|e^{t_nG_n^{\rm geo}}\|\ge \tfrac14 n^\alpha$, even though $\Re\lambda'_k<0$ for all $k$. Thus the
+semigroups generated by the geometric-frequency blocks are not uniformly bounded in $n$ whenever
+$\alpha>0$;
+compare also the discussion in \cite[Section~4.2]{Zwart2026note} and Theorem~\ref{thm:window} below.
 \end{rem}
 
 \begin{rem}[Problem 1.3 of \cite{LoristMeyriesVeraar2026Inverse}]
-The question of the optimal growth of $\|e^{tG^{-1}}\|$ for exponentially stable $G$ on Hilbert
-spaces, between the lower bound $(\log\log t)^\alpha$ of \cite{LoristMeyriesVeraar2026Inverse} and
-the upper bound $O(\log t)$ of \cite{Zwart2007growth}, is not addressed here. An answer has been
-announced in an online problem catalogue \cite{OpenProblemsInNLA2026MF17}; we have not checked it,
-and it has not been refereed.
+We do not address here the question of the optimal growth rate of $\|e^{tG^{-1}}\|$ as $t\to\infty$
+for exponentially stable generators $G$ on Hilbert spaces, which lies between the lower bound
+$(\log\log t)^\alpha$ of \cite{LoristMeyriesVeraar2026Inverse} and Zwart's upper bound $O(\log t)$
+\cite{Zwart2007growth}. A solution to this problem has recently been announced in an online problem
+catalogue \cite{OpenProblemsInNLA2026MF17}; we have not verified that announcement, and at the time
+of writing it has not been peer-reviewed.
 \end{rem}
 
 \section{Subdiagonal Pad\'e approximants}\label{sec:subdiag}
 
-Let $P=P_{p,q}$ and $Q=Q_{p,q}$ be as in \eqref{pade}. By construction $P(0)=Q(0)=1$ and
-\begin{equation}\label{padeprop}
-e^{-z}Q(z)-P(z)=O(z^{p+q+1}),\qquad z\to0 .
-\end{equation}
-The leading coefficients are $(-1)^p q!/(p+q)!$ for $P$ and $p!/(p+q)!$ for $Q$.
+We now shift focus from diagonal Pad\'e approximants to the general Pad\'e table
+$r_{[p,q]}=P_{p,q}/Q_{p,q}$ and, in particular, to the subdiagonal rows $q=p+k$. Whether $r_{[p,q]}$
+is contractive along the imaginary axis $i\R$ is governed by the sign of the difference
+$|Q_{p,q}(it)|^2-|P_{p,q}(it)|^2$, and the high-order tangency of $|r_{[p,q]}(it)|$ to $1$ at $t=0$
+can be derived cleanly from an exact Wronskian-type identity for $P_{p,q}$ and $Q_{p,q}$.
 
-\begin{thm}[\lean{pade_wronskian_normalized}]\label{thm:wronskian}
-For all $p,q\ge0$,
+Throughout this section, let $P=P_{p,q}$ and $Q=Q_{p,q}$ be given by \eqref{pade}. By definition,
+$P(0)=Q(0)=1$ and
+\begin{equation}\label{padeprop}
+e^{-z}Q(z)-P(z)=O(z^{p+q+1}),\qquad z\to0 ,
+\end{equation}
+while inspecting the top-degree terms in \eqref{pade} shows that the leading coefficients of $P$ and
+$Q$ are $(-1)^p q!/(p+q)!$ and $p!/(p+q)!$, respectively.
+
+\begin{thm}\label{thm:wronskian}
+For all integers $p,q\ge0$, the Pad\'e numerator $P=P_{p,q}$ and denominator $Q=Q_{p,q}$ satisfy
 \[
 P'Q-PQ'+PQ=(-1)^p\frac{p!\,q!}{((p+q)!)^2}\,z^{p+q}.
 \]
 \end{thm}
 \begin{proof}
-The left-hand side $W$ is a polynomial of degree at most $p+q$, and $W=Q^2(r'+r)=Q^2e^{-z}(e^zr)'$
-with $r=P/Q$. By \eqref{padeprop}, $e^zr=1+O(z^{p+q+1})$, so $W=O(z^{p+q})$. Hence $W$ is a multiple
-of $z^{p+q}$, and the factor is the leading coefficient of $PQ$, which is
-$(-1)^pq!\,p!/((p+q)!)^2$.
+The left-hand side $W:=P'Q-PQ'+PQ$ is a polynomial of degree at most $p+q$. Writing $r=P/Q$ near
+$z=0$, we observe that $W=Q^2(r'+r)=Q^2e^{-z}(e^zr)'$. Since \eqref{padeprop} implies
+$e^zr(z)=1+O(z^{p+q+1})$ as $z\to 0$, differentiation yields $(e^zr)'(z)=O(z^{p+q})$ and hence
+$W(z)=O(z^{p+q})$ as $z\to 0$. Being a polynomial of degree at most $p+q$ that vanishes to order
+$p+q$ at the origin, $W$ must be a scalar multiple of $z^{p+q}$. Comparing leading coefficients, we
+note that $\deg(P'Q-PQ')\le p+q-1$, so the coefficient of $z^{p+q}$ in $W$ equals the leading
+coefficient of $PQ$, namely $(-1)^pq!\,p!/((p+q)!)^2$.
 \end{proof}
 
 \begin{rem}
-The formal proof proceeds differently. For the unnormalised polynomials
-$\tilde P_{p,q}(z)=\sum_{j\le p}(-1)^j\binom pj(p+q-j)!\,z^j$ and
-$\tilde Q_{p,q}(z)=\tilde P_{q,p}(-z)$ it establishes the derivative relations
-$\tilde P_{p,q}'=-p\tilde P_{p-1,q}$ and $\tilde Q_{p,q}'=q\tilde Q_{p,q-1}$, three-term recurrences of
-Frobenius type in $p$ and $q$, and then the recurrence $W_{p,q}=-pz\,W_{p-1,q}$ for
+Our formalised proof in Lean establishes Theorem~\ref{thm:wronskian} purely algebraically, without
+appealing to analytic big-$O$ estimates. Working with the unnormalised polynomials
+$\tilde P_{p,q}(z)=\sum_{j=0}^p(-1)^j\binom pj(p+q-j)!\,z^j$ and
+$\tilde Q_{p,q}(z)=\tilde P_{q,p}(-z)$, it verifies the derivative identities
+$\tilde P_{p,q}'=-p\tilde P_{p-1,q}$ and $\tilde Q_{p,q}'=q\tilde Q_{p,q-1}$, deduces three-term
+Frobenius recurrences in $p$ and $q$, and thereby proves the recurrence
+$W_{p,q}=-pz\,W_{p-1,q}$ for
 $W_{p,q}:=\tilde P_{p,q}'\tilde Q_{p,q}-\tilde P_{p,q}\tilde Q_{p,q}'+\tilde P_{p,q}\tilde Q_{p,q}$
-(\lean{WtRec}), with the base cases $p=0$ and $q=0$.
+from the base cases $p=0$ and $q=0$ (see Appendix~\ref{app:lean}).
 \end{rem}
 
-Consider the even polynomial
+To study contractivity on the imaginary axis, we introduce the even defect polynomial
 \[
 F_{p,q}(z):=Q(z)Q(-z)-P(z)P(-z),
 \]
-so that $F_{p,q}(it)=|Q(it)|^2-|P(it)|^2$ for $t\in\R$.
+which satisfies $F_{p,q}(it)=|Q(it)|^2-|P(it)|^2$ for all $t\in\R$. The approximation property
+\eqref{padeprop} forces $F_{p,q}$ to vanish to high order at the origin.
 
-\begin{prop}[\lean{defect_dvd}]\label{prop:defect}
-For all $p,q$, $z^{p+q+1}$ divides $F_{p,q}$.
+\begin{prop}\label{prop:defect}
+For all integers $p,q\ge 0$, the monomial $z^{p+q+1}$ divides $F_{p,q}(z)$.
 \end{prop}
 \begin{proof}
-$F_{p,q}=Q(z)Q(-z)\bigl(1-r(z)r(-z)\bigr)$ and, by \eqref{padeprop},
-$r(z)r(-z)=e^{-z}e^{z}+O(z^{p+q+1})=1+O(z^{p+q+1})$.
+Near $z=0$ we may factor $F_{p,q}(z)=Q(z)Q(-z)\bigl(1-r(z)r(-z)\bigr)$, where $r=P/Q$. By
+\eqref{padeprop}, $r(z)=e^{-z}+O(z^{p+q+1})$ as $z\to 0$, and hence
+$r(z)r(-z)=e^{-z}e^{z}+O(z^{p+q+1})=1+O(z^{p+q+1})$, which shows that $F_{p,q}(z)=O(z^{p+q+1})$.
 \end{proof}
 
-The formal proof derives Proposition~\ref{prop:defect} from Theorem~\ref{thm:wronskian}: with
-$H=Q(z)Q(-z)$ one has $F'H-FH'=z^{p+q}T$ for a polynomial $T$, and $H(0)=1$, $F(0)=0$.
+In our formalisation, Proposition~\ref{prop:defect} is deduced algebraically from
+Theorem~\ref{thm:wronskian}: setting $H(z):=Q(z)Q(-z)$, one checks that $F_{p,q}'H-F_{p,q}H'=z^{p+q}T$
+for a polynomial $T$, which together with $H(0)=1$ and $F_{p,q}(0)=0$ forces $z^{p+q+1}\mid F_{p,q}$.
 
-\begin{thm}[\lean{imag_axis_first_subdiag}, \lean{imag_axis_second_subdiag}, \lean{imag_axis_third_subdiag}]\label{thm:imag}
-For all $n\ge0$ and $t\in\R$,
+Because $F_{n,n+k}$ is an even polynomial of degree $2n+2k$ divisible by $z^{2n+k+1}$, very few
+monomials can survive when $k$ is small. On the first two subdiagonals $F_{n,n+k}$ reduces to a
+single monomial, whereas on the third subdiagonal exactly two even powers appear, yielding explicit
+closed formulas for all $n\ge 0$.
+
+\begin{thm}\label{thm:imag}
+For all integers $n\ge0$ and all $t\in\R$,
 \begin{align*}
 |Q_{n,n+1}(it)|^2-|P_{n,n+1}(it)|^2&=\Bigl(\frac{n!}{(2n+1)!}\Bigr)^2t^{2n+2},\\
 |Q_{n,n+2}(it)|^2-|P_{n,n+2}(it)|^2&=\Bigl(\frac{n!}{(2n+2)!}\Bigr)^2t^{2n+4},\\
@@ -529,225 +722,311 @@ For all $n\ge0$ and $t\in\R$,
 \end{align*}
 \end{thm}
 \begin{proof}
-Let $q=n+k$. Since $p=n<q$, $F:=F_{n,q}$ has degree $2q$, with leading coefficient
-$(-1)^q(p!/(p+q)!)^2$ coming from $Q(z)Q(-z)$, and $F$ is even.
+Write $q=n+k$ with $k\in\{1,2,3\}$. Since $p=n<q$, the term $Q(z)Q(-z)$ strictly dominates
+$P(z)P(-z)$ at infinity, so $F:=F_{n,q}$ is an even polynomial of exact degree $2q$ with leading
+coefficient $(-1)^q(n!/(n+q)!)^2$.
 
-For $k=1,2$, Proposition~\ref{prop:defect} and evenness show that $z^{2q}$ divides $F$, so
-$F(z)=(-1)^q(n!/(n+q)!)^2z^{2q}$ and $F(it)=(n!/(n+q)!)^2t^{2q}$.
+When $k=1$ or $k=2$, Proposition~\ref{prop:defect} combined with the evenness of $F$ implies that
+$z^{2q}$ divides $F(z)$. Consequently $F(z)=(-1)^q(n!/(n+q)!)^2z^{2q}$, and substituting $z=it$
+yields the first two identities.
 
-For $k=3$ we have $p+q+1=2n+4$, so $F(z)=az^{2n+4}+(-1)^{n+3}(n!/(2n+3)!)^2z^{2n+6}$. By
-\eqref{padeprop}, $e^zr(z)=1+\ep z^{2n+4}+O(z^{2n+5})$, hence $r(z)r(-z)=1+2\ep z^{2n+4}+\dots$ and
-$a=-2\ep$. The error constant of Pad\'e approximants \cite[Section~IV.3]{Hairer1996Solving} gives
-$\ep=(-1)^n\,n!\,(n+3)!/((2n+3)!\,(2n+4)!)$, and a short computation shows
-$a\,i^{2n+4}=-(n+1)(n+3)(n!/(2n+3)!)^2$. Evaluating at $z=it$ gives the third identity.
-The formal proof computes $a$ directly from the coefficients \eqref{pade}
-(\lean{padeDefect_third}).
+When $k=3$, we have $p+q+1=2n+4$ while $\deg F=2n+6$, so $F$ takes the two-term form
+\[
+F(z)=az^{2n+4}+(-1)^{n+3}\Bigl(\frac{n!}{(2n+3)!}\Bigr)^2z^{2n+6}
+\]
+for some scalar $a$. By \eqref{padeprop}, $e^zr(z)=1+\ep z^{2n+4}+O(z^{2n+5})$ as $z\to 0$, whence
+$r(z)r(-z)=1+2\ep z^{2n+4}+O(z^{2n+6})$ and therefore $a=-2\ep$ since $Q(0)=1$. Using the standard
+Pad\'e remainder constant $\ep=(-1)^n\,n!\,(n+3)!/((2n+3)!\,(2n+4)!)$ (see
+\cite[Section~IV.3]{Hairer1996Solving}), a brief simplification gives
+$a\,i^{2n+4}=-(n+1)(n+3)(n!/(2n+3)!)^2$. Evaluating $F(it)$ now produces the third identity. (In the
+Lean formalisation, the coefficient $a$ is evaluated directly from the explicit binomial sum
+\eqref{pade}; see Appendix~\ref{app:lean}.)
 \end{proof}
 
-\begin{cor}[\lean{third_subdiag_not_contractive}]
-For all $n\ge0$ and $t\in\R$, $Q_{n,n+1}(it)\ne0$, $Q_{n,n+2}(it)\ne0$, and
-$|r_{[n,n+1]}(it)|\le1$, $|r_{[n,n+2]}(it)|\le1$. On the third subdiagonal,
+From Theorem~\ref{thm:imag} we can immediately read off the imaginary-axis contractivity of the
+first two subdiagonals and the exact interval of amplification on the third.
+
+\begin{cor}\label{cor:imag}
+For all integers $n\ge0$ and all $t\in\R$, one has $Q_{n,n+1}(it)\ne0$, $Q_{n,n+2}(it)\ne0$,
+$|r_{[n,n+1]}(it)|\le1$, and $|r_{[n,n+2]}(it)|\le1$. On the third subdiagonal,
 $|r_{[n,n+3]}(it)|>1$ for $0<t^2<(n+1)(n+3)$ and $|r_{[n,n+3]}(it)|<1$ for $t^2>(n+1)(n+3)$; in
-particular $r_{[n,n+3]}$ is not $\mathcal A$-stable.
+particular, $r_{[n,n+3]}$ is never $\mathcal A$-stable.
 \end{cor}
 \begin{proof}
-If $Q(it)=0$ with $t\ne0$, then $F(it)=-|P(it)|^2\le0$, contradicting Theorem~\ref{thm:imag}
-for $k=1,2$; and $Q(0)=1$. The remaining assertions are read off from Theorem~\ref{thm:imag}.
+Suppose that $Q_{n,n+k}(it)=0$ for some $t\in\R$ and $k\in\{1,2\}$. Since $Q_{n,n+k}(0)=1$, we must
+have $t\ne 0$, and then $F_{n,n+k}(it)=-|P_{n,n+k}(it)|^2\le0$, contradicting the strict positivity
+of the right-hand sides in Theorem~\ref{thm:imag} for $k=1,2$. The modulus inequalities for
+$k=1,2,3$ then follow directly from the signs of $|Q_{n,n+k}(it)|^2-|P_{n,n+k}(it)|^2$ in
+Theorem~\ref{thm:imag}.
 \end{proof}
 
-This recovers, for $m\le n\le m+3$, the imaginary-axis part of the Ehle band
-\cite{Ehle1973AStable,Wanner1978Order}. For $(n,k)=(0,3)$ the denominator
-$Q_{0,3}=1+z+z^2/2+z^3/6$ has a real zero in $(-2,-1)$
-(\lean{Q03_pole_in_left_halfplane}): the failure of
-$\mathcal A$-stability on the third subdiagonal comes from $|r(it)|>1$, not from a pole in
-$\C_+$.
+Corollary~\ref{cor:imag} recovers, along the imaginary axis and in the range $m\le n\le m+3$, the
+classical Ehle stability threshold \cite{Ehle1973AStable,Wanner1978Order}. It is instructive to note
+that for $(n,k)=(0,3)$ the denominator $Q_{0,3}(z)=1+z+z^2/2+z^3/6$ has a real root in $(-2,-1)$ and
+a conjugate pair of roots with negative real part: thus the failure of $\mathcal A$-stability on the
+third subdiagonal already at $n=0$ stems entirely from the boundary overshoot $|r_{[0,3]}(it)|>1$
+for $0<|t|<\sqrt{3}$, rather than from any pole in $\C_+$.
 
 \section{Zwart's question on conditional bases}\label{sec:zwart}
 
-In this section $y_1=1$, $y_{k+1}=y_k^2+1$ and $\mu_k=-1+iy_k$, as in \cite[Section~2]{Zwart2026note}.
-Let $(\varphi_k)$ be a conditional basis of a Hilbert space $X$, and let $A$ be the bounded operator
-$A\varphi_k=\mu_k^{-1}\varphi_k$, which generates a bounded semigroup by a variation bound of the
-type \eqref{bndel} below (see \cite[Section~2]{Zwart2026note} and Theorem~\ref{thm:window}). Zwart shows that at least one of $A^{-1}$ and
-$A_{cc}^{-1}$, defined by $A^{-1}\varphi_k=\mu_k\varphi_k$ and $A_{cc}^{-1}\varphi_k=\overline{\mu_k}\varphi_k$,
-does not generate a $C_0$-semigroup, and writes \cite[Section~2, remark (4)]{Zwart2026note}: ``I
-think that both $A^{-1}$ and $A_{cc}^{-1}$ do not generate a $C_0$-semigroup on $X$.'' We prove
-this for every conditional Schauder basis of a complex Banach space.
+Throughout this section we follow the indexing of Zwart \cite[Section~2]{Zwart2026note} and define
+$(y_k)_{k\ge 1}$ by $y_1=1$ and $y_{k+1}=y_k^2+1$, setting $\mu_k:=-1+iy_k$. Let $(\varphi_k)_{k\ge 1}$
+be a conditional Schauder basis of a Hilbert space $X$. Because the reciprocals $\lambda_k=\mu_k^{-1}$
+satisfy a uniform exponential variation bound of the form \eqref{bndel} below (see
+\cite[Section~2]{Zwart2026note} and Theorem~\ref{thm:window}), the diagonal operator $A\in\Lin(X)$
+given by $A\varphi_k=\mu_k^{-1}\varphi_k$ generates a uniformly bounded $C_0$-semigroup on $X$, and
+analogously for its conjugate counterpart $A_{cc}\varphi_k=\overline{\mu_k}^{-1}\varphi_k$. By a
+concise perturbation and group-generation argument based on \cite{Zwart2010Riesz}, Zwart proves that
+at least one of the densely defined inverses $A^{-1}$ and $A_{cc}^{-1}$ (acting via
+$A^{-1}\varphi_k=\mu_k\varphi_k$ and $A_{cc}^{-1}\varphi_k=\overline{\mu_k}\varphi_k$) cannot
+generate a $C_0$-semigroup on $X$, and remarks in \cite[Section~2, Remark~(4)]{Zwart2026note}: ``I
+think that both $A^{-1}$ and $A_{cc}^{-1}$ do not generate a $C_0$-semigroup on $X$.'' We establish
+this conjecture in full generality for arbitrary conditional Schauder bases of complex Banach spaces.
 
-A sequence $(\varphi_k)$ in a complex Banach space $X$ is a Schauder basis if there are
-continuous functionals $\varphi_k^*$ with $\varphi_j^*(\varphi_k)=\delta_{jk}$ and
-$x=\sum_k\varphi_k^*(x)\varphi_k$ for all $x$. By the uniform boundedness principle the
-partial-sum projections are bounded by some $K_b$, so $\|\alpha_k\varphi_k\|\le2K_b\|\sum_j\alpha_j\varphi_j\|$
-for finite sums (\lean{grunblumBound_of_schauder}). The basis is
-conditional if it is not unconditional, i.e. if there is no $C$ with
-$\|\sum\ep_k\alpha_k\varphi_k\|\le C\|\sum\alpha_k\varphi_k\|$ for all finite sums and signs
-$\ep_k=\pm1$; this is equivalent to the corresponding failure for complex multipliers of modulus at
-most one (\lean{complexUnconditional_iff_signUnconditional}).
-Conditional bases exist in every infinite-dimensional Banach space with a basis, in particular in
-$\ell^2$ \cite{Singer1970Bases}.
+Let us first fix terminology. A sequence $(\varphi_k)_{k\ge 1}$ in a complex Banach space $X$ is a
+\emph{Schauder basis} if there exist continuous linear functionals $(\varphi_k^*)_{k\ge 1}$ in $X^*$
+satisfying $\varphi_j^*(\varphi_k)=\delta_{jk}$ and $x=\sum_{k=1}^\infty\varphi_k^*(x)\varphi_k$ in
+norm for every $x\in X$. By the uniform boundedness principle, the partial-sum projections are
+uniformly bounded in norm by some constant $K_b\ge 1$, so every finite linear combination satisfies
+the coordinate estimate $\|\alpha_k\varphi_k\|\le2K_b\|\sum_j\alpha_j\varphi_j\|$. A Schauder basis
+is said to be \emph{conditional} if it fails to be unconditional, meaning that there exists no
+constant $C>0$ such that $\|\sum_k\ep_k\alpha_k\varphi_k\|\le C\|\sum_k\alpha_k\varphi_k\|$ for all
+finitely supported scalar sequences $(\alpha_k)$ and all sign choices $\ep_k\in\{-1,1\}$ (by real
+and imaginary part decomposition, real sign unconditionality is equivalent to unconditionality with
+respect to arbitrary complex multipliers of modulus at most $1$). As is classical, conditional
+Schauder bases exist in every infinite-dimensional Banach space possessing a basis, and in
+particular in every separable infinite-dimensional Hilbert space \cite{Singer1970Bases}.
 
-\begin{thm}[\lean{zwart_no_C0_semigroup_schauder}]\label{thm:zwart}
-Let $(\varphi_k)$ be a conditional Schauder basis of a complex Banach space $X$, and let $c_k=\mu_k$
-for all $k$, or $c_k=\overline{\mu_k}$ for all $k$. Then there is no $C_0$-semigroup $(T(t))_{t\ge0}$
-on $X$ whose generator has the eigenpairs $(\varphi_k,c_k)$, that is, such that
-$h^{-1}(T(h)\varphi_k-\varphi_k)\to c_k\varphi_k$ as $h\downarrow0$ for every $k$. In particular,
-neither $A^{-1}$ nor $A_{cc}^{-1}$ generates a $C_0$-semigroup.
+\begin{thm}\label{thm:zwart}
+Let $(\varphi_k)_{k\ge 1}$ be a conditional Schauder basis of a complex Banach space $X$, and let
+either $c_k=\mu_k$ for all $k\ge 1$ or $c_k=\overline{\mu_k}$ for all $k\ge 1$. Then there exists no
+$C_0$-semigroup $(T(t))_{t\ge0}$ on $X$ whose generator admits $(\varphi_k,c_k)$ as eigenpairs, in
+the sense that $h^{-1}(T(h)\varphi_k-\varphi_k)\to c_k\varphi_k$ as $h\downarrow0$ for every
+$k\ge 1$. In particular, neither $A^{-1}$ nor $A_{cc}^{-1}$ generates a $C_0$-semigroup on $X$.
 \end{thm}
 
-The proof rests on two lemmas.
+To prove Theorem~\ref{thm:zwart}, we exploit the quadratic growth $y_{k+1}\ge y_k^2$ to align any
+finite block of oscillatory phases $e^{iy_k t}$ with prescribed target angles $\theta_k$ at times
+arbitrarily close to $0$. Because each successive period $2\pi/y_{k+1}$ fits inside the tolerable
+phase window $4\pi/y_k^2$ of the preceding frequency, we can construct a nested sequence of small
+time intervals on which all phases align simultaneously.
 
-\begin{lemma}[\lean{nested_windows}]\label{lem:windows}
-Let $\theta_k\in\R$, $k_0\ge1$ and $J\ge0$. There is $a\in(0,6\pi/y_{k_0}]$ such that for every
-$t\in[a,a+4\pi/y_{k_0+J}^2]$ and every $0\le i\le J$ there is $m\in\Z$ with
+\begin{lemma}\label{lem:windows}
+Let $(\theta_k)_{k\ge 1}$ be real numbers, and let $k_0\ge1$ and $J\ge0$ be integers. There exists
+$a\in(0,6\pi/y_{k_0}]$ such that for every $t\in[a,a+4\pi/y_{k_0+J}^2]$ and every $0\le i\le J$ one
+can find $m\in\Z$ satisfying
 \[
-0\le y_{k_0+i}\,t-\theta_{k_0+i}-2\pi m\le 4\pi/y_{k_0+i}.
+0\le y_{k_0+i}\,t-\theta_{k_0+i}-2\pi m\le \frac{4\pi}{y_{k_0+i}}.
 \]
 \end{lemma}
 \begin{proof}
-Induction on $J$. For $J=0$ choose $a\in(0,2\pi/y_{k_0}]$ with $y_{k_0}a\in\theta_{k_0}+2\pi\Z$. Given
-$a$ for $J$, put $Y_-=y_{k_0+J}$, $Y=y_{k_0+J+1}$, and choose $a'\in[a,a+2\pi/Y)$ with
-$Ya'\in\theta_{k_0+J+1}+2\pi\Z$. Since $Y\ge Y_-^2$ and $Y\ge2$,
-$2\pi/Y+4\pi/Y^2\le4\pi/Y\le4\pi/Y_-^2$, so $[a',a'+4\pi/Y^2]\subseteq[a,a+4\pi/Y_-^2]$, and the
-condition for the new index holds on $[a',a'+4\pi/Y^2]$ by the choice of $a'$.
+We argue by induction on $J$. For $J=0$, simply choose $a\in(0,2\pi/y_{k_0}]$ such that
+$y_{k_0}a\in\theta_{k_0}+2\pi\Z$; then for $t\in[a,a+4\pi/y_{k_0}^2]$ we have
+$0\le y_{k_0}(t-a)\le 4\pi/y_{k_0}$, which also satisfies $a\le 6\pi/y_{k_0}$. Suppose now that $a$
+has been constructed for some $J\ge 0$, and put $Y_-:=y_{k_0+J}$ and $Y:=y_{k_0+J+1}$. Since the map
+$t\mapsto Yt$ traverses a full period $2\pi$ on $[a,a+2\pi/Y)$, we may choose $a'\in[a,a+2\pi/Y)$
+such that $Ya'\in\theta_{k_0+J+1}+2\pi\Z$. Because $Y=Y_-^2+1\ge \max(Y_-^2,2)$, we have
+\[
+\frac{2\pi}{Y}+\frac{4\pi}{Y^2}\le\frac{4\pi}{Y}\le\frac{4\pi}{Y_-^2},
+\]
+and hence $[a',a'+4\pi/Y^2]\subseteq[a,a+4\pi/Y_-^2]$; in particular, if $a_0\in(0,2\pi/y_{k_0}]$
+denotes the base-case point, then $a'\le a_0+4\pi/y_{k_0}^2\le 6\pi/y_{k_0}$ because
+$y_{k_0}\ge 1$. By the induction hypothesis, the phase
+inequalities for $0\le i\le J$ remain valid on $[a',a'+4\pi/Y^2]$, while the inequality for $i=J+1$
+holds on $[a',a'+4\pi/Y^2]$ by the choice of $a'$.
 \end{proof}
 
-\begin{lemma}[\lean{zwart_conjecture_simultaneous}, \lean{family_unbounded}]\label{lem:blowup}
-Let $(\varphi_k)$ be a conditional Schauder basis of a complex Banach space $X$, and let $t_0>0$,
-$C>0$.
+Crucially, when the target angles $\theta_k$ are restricted to $\{0,\pi\}$ so that
+$e^{i\theta_k}=\ep_k\in\{-1,1\}$ is real, any time $t$ at which $e^{iy_k t}$ approximates $\ep_k$
+automatically forces the conjugate phase $e^{-iy_k t}=\overline{e^{iy_k t}}$ to approximate the very
+same sign $\ep_k$. This observation yields simultaneous norm blow-up near $t=0$ for both candidate
+evolution families.
+
+\begin{lemma}\label{lem:blowup}
+Let $(\varphi_k)_{k\ge 1}$ be a conditional Schauder basis of a complex Banach space $X$, and let
+$t_0>0$ and $C>0$ be arbitrary.
 \begin{enumerate}[(a)]
-\item If $T(t)\in\Lin(X)$, $t\ge0$, satisfy $T(t)\varphi_k=e^{c_kt}\varphi_k$ for all $k$, where
-$c_k=\mu_k$ for all $k$ or $c_k=\overline{\mu_k}$ for all $k$, then $\|T(t)\|>C$ for some
-$t\in(0,t_0)$.
-\item If $T(t)\varphi_k=e^{\mu_kt}\varphi_k$ and $T_{cc}(t)\varphi_k=e^{\overline{\mu_k}t}\varphi_k$
-for all $k$, then there is one $t\in(0,t_0)$ with $\|T(t)\|>C$ and $\|T_{cc}(t)\|>C$.
+\item If a family of bounded operators $T(t)\in\Lin(X)$ ($t\ge0$) satisfies
+$T(t)\varphi_k=e^{c_kt}\varphi_k$ for all $k\ge 1$, where either $c_k=\mu_k$ for all $k$ or
+$c_k=\overline{\mu_k}$ for all $k$, then there exists $t\in(0,t_0)$ such that $\|T(t)\|>C$.
+\item If $T(t),T_{cc}(t)\in\Lin(X)$ ($t\ge 0$) satisfy $T(t)\varphi_k=e^{\mu_kt}\varphi_k$ and
+$T_{cc}(t)\varphi_k=e^{\overline{\mu_k}t}\varphi_k$ for all $k\ge 1$, then there exists a common
+time $t\in(0,t_0)$ at which both $\|T(t)\|>C$ and $\|T_{cc}(t)\|>C$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-Let $K:=2K_b$. Choose $k_0$ with $y_{k_0}\ge16\pi K+6\pi/t_0+1$ (possible since $y_k\ge k$). Conditionality
-survives the removal of the first $k_0$ vectors, because each of them contributes at most
-$K\|x\|$ to any signed sum (\lean{tail_not_unconditional}). Hence there
-are a finite set $S\subseteq[k_0,k_0+J]$, coefficients $\alpha_k$ and signs $\ep_k=\pm1$ with
-$\|x\|\le1$ for $x=\sum_{k\in S}\alpha_k\varphi_k$ and $\|\sum_{k\in S}\ep_k\alpha_k\varphi_k\|>M'$,
-where $M':=Ce^{t_0}+1$. Apply Lemma~\ref{lem:windows} with $\theta_k=0$ if $\ep_k=1$ and
-$\theta_k=\pi$ if $\ep_k=-1$, and let $t:=a\in(0,6\pi/y_{k_0}]\subseteq(0,t_0)$. Then
-$|e^{iy_kt}-\ep_k|\le4\pi/y_k$, and, since $\ep_k$ is real, also $|e^{-iy_kt}-\ep_k|\le4\pi/y_k$.
-With $c_k\in\{e^{iy_kt},e^{-iy_kt}\}$,
+Set $K:=2K_b$, where $K_b$ is the basis constant of $(\varphi_k)$, so that
+$\|\alpha_k\varphi_k\|\le K\|x\|$ for every finite sum $x=\sum_j\alpha_j\varphi_j$. Since $y_k\ge k$
+for all $k\ge 1$, we may fix an index $k_0\ge 1$ satisfying $y_{k_0}\ge16\pi K+6\pi/t_0+1$. Notice
+that conditionality of the basis is unaffected by omitting the first $k_0-1$ vectors, since those
+finitely many coordinates contribute at most $(k_0-1)K\|x\|$ to any signed sum. Consequently, setting
+$M':=Ce^{t_0}+1$, we can find an integer $J\ge 0$, a finite index set $S\subseteq[k_0,k_0+J]$,
+scalars $(\alpha_k)_{k\in S}$, and signs $\ep_k\in\{-1,1\}$ ($k\in S$) such that the vector
+$x:=\sum_{k\in S}\alpha_k\varphi_k$ satisfies $\|x\|\le1$ while
+$\|\sum_{k\in S}\ep_k\alpha_k\varphi_k\|>M'$.
+
+Now apply Lemma~\ref{lem:windows} with $\theta_k:=0$ when $\ep_k=1$ and $\theta_k:=\pi$ when
+$\ep_k=-1$, and choose $t:=a\in(0,6\pi/y_{k_0}]\subseteq(0,t_0)$. For every $k\in S$ we then have
+$|e^{iy_kt}-\ep_k|\le4\pi/y_k$, and taking complex conjugates gives $|e^{-iy_kt}-\ep_k|\le4\pi/y_k$
+as well, because $\ep_k\in\R$. Hence, for either choice $\eta_k\in\{e^{iy_kt},e^{-iy_kt}\}$, the
+triangle inequality and the geometric decay $y_{k+1}\ge 2y_k$ ($k\ge k_0\ge 2$, and $y_2=2y_1$) yield
 \[
-\Bigl\|\sum_{k\in S}(c_k-\ep_k)\alpha_k\varphi_k\Bigr\|\le\sum_{k\in S}\frac{4\pi}{y_k}K
-\le\frac{8\pi K}{y_{k_0}}\le\frac12,
+\Bigl\|\sum_{k\in S}(\eta_k-\ep_k)\alpha_k\varphi_k\Bigr\|
+\le\sum_{k\in S}\frac{4\pi}{y_k}\,\|\alpha_k\varphi_k\|
+\le\sum_{k\ge k_0}\frac{4\pi K}{y_k}
+\le\frac{8\pi K}{y_{k_0}}\le\frac12.
 \]
-using $\sum_{k\ge k_0}1/y_k\le2/y_{k_0}$ (since $y_{k+1}\ge2y_k$). As $e^{\mu_kt}=e^{-t}e^{iy_kt}$ and
-$e^{\overline{\mu_k}t}=e^{-t}e^{-iy_kt}$, both $\|T(t)x\|$ and $\|T_{cc}(t)x\|$ are at least
-$e^{-t}(M'-\frac12)>C$. Since the time $t$ depends only on the signs $\ep_k$, this proves (b), and
-(a) follows from the same estimate for one family.
+Recalling that $e^{\mu_kt}=e^{-t}e^{iy_kt}$ and $e^{\overline{\mu_k}t}=e^{-t}e^{-iy_kt}$, we deduce
+in assertion~(b) that both $\|T(t)x\|$ and $\|T_{cc}(t)x\|$ are bounded below by
+$e^{-t}(M'-\frac12)\ge e^{-t_0}(M'-\frac12)>C$ at this single time $t\in(0,t_0)$. The very same
+estimate applied to a single family establishes~(a).
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:zwart}]
-If $(T(t))$ is a $C_0$-semigroup whose generator has the eigenpair $(\varphi_k,c_k)$, then
-$T(t)\varphi_k=e^{c_kt}\varphi_k$ for $t\ge0$: the function $g(t)=e^{-c_kt}T(t)\varphi_k$ is
-continuous with right derivative $0$ on $[0,\infty)$, hence constant
-(\lean{eigen_action_of_generator}). By the uniform boundedness principle
-$\sup_{0\le t\le1}\|T(t)\|<\infty$. This contradicts Lemma~\ref{lem:blowup}(a) with $t_0=1$.
+Suppose for contradiction that $(T(t))_{t\ge 0}$ is a $C_0$-semigroup on $X$ whose generator has
+$(\varphi_k,c_k)$ as eigenpairs for every $k\ge 1$. For each fixed $k$, the $X$-valued function
+$g(t):=e^{-c_kt}T(t)\varphi_k$ is continuous on $[0,\infty)$ and has right derivative $0$ everywhere
+on $[0,\infty)$, so $g$ is constant and $T(t)\varphi_k=e^{c_kt}\varphi_k$ for all $t\ge0$. On the
+other hand, strong continuity of $(T(t))_{t\ge 0}$ and the uniform boundedness principle imply
+$\sup_{0\le t\le1}\|T(t)\|<\infty$, contradicting Lemma~\ref{lem:blowup}(a) with $t_0=1$.
 \end{proof}
 
 \begin{rem}
-Lemma~\ref{lem:blowup} shows more than non-generation: the two candidate families are unbounded at
-common times arbitrarily close to $0$, and no strongly continuous family with these eigen-relations
-exists on any interval $[0,t_0]$ (\lean{zwart_conjecture}). The theorem
-applies to the conditional bases of \cite{LoristMeyriesVeraar2026Inverse} assembled in a direct sum,
-and to the Hilbert space setting of \cite{Zwart2026note}; compare also
-\cite{Zwart2010Riesz} for the case of $C_0$-groups used in \cite{Zwart2026note}.
+Lemma~\ref{lem:blowup} yields a stronger conclusion than mere non-generation: the two candidate
+propagator families are unbounded at common times arbitrarily close to $0$, so not even a locally
+bounded family of operators on $[0,t_0]$ can implement the eigen-relations
+$T(t)\varphi_k=e^{c_k t}\varphi_k$. Theorem~\ref{thm:zwart} applies in particular to any conditional
+Schauder basis of a Hilbert space---such as an $\ell^2$-direct sum of the finite-dimensional bases of
+\cite{LoristMeyriesVeraar2026Inverse} or the setting considered by Zwart \cite{Zwart2026note};
+compare \cite{Zwart2010Riesz} for the Riesz-basis obstruction for $C_0$-groups used in
+\cite{Zwart2026note}.
 \end{rem}
 
 \subsection{A window criterion}
-For a positive sequence $(z_k)$ let $\lambda_k:=(-1+iz_k)^{-1}$. Zwart
-\cite[Section~4]{Zwart2026note} studies the condition
+In \cite[Section~4]{Zwart2026note}, Zwart associates to a positive increasing sequence $(z_k)$ the
+points $\lambda_k:=(-1+iz_k)^{-1}$ and investigates for which growth rates of $(z_k)$ the uniform
+variation condition
 \begin{equation}\label{bndel}
-\sup_{t\ge0}\sum_{k}\bigl|e^{\lambda_{k+1}t}-e^{\lambda_kt}\bigr|<\infty,
+\sup_{t\ge0}\sum_{k}\bigl|e^{\lambda_{k+1}t}-e^{\lambda_kt}\bigr|<\infty
 \end{equation}
-which, by Abel summation with respect to a Schauder basis, implies that the diagonal operator
-with eigenvalues $\lambda_k$ on a basis generates a bounded semigroup.
+is satisfied. Whenever \eqref{bndel} holds, summation by parts shows that the diagonal multiplier
+with eigenvalues $\lambda_k$ on any Schauder basis generates a uniformly bounded $C_0$-semigroup.
+Notice that for fixed $t\ge 1$, the damping factor $|e^{\lambda_k t}|=e^{-t/(1+z_k^2)}$ transitions
+from negligible to order $1$ near $z_k\sim\sqrt{t}$, whereas the chord differences
+$|\lambda_{k+1}-\lambda_k|\approx z_k^{-1}-z_{k+1}^{-1}$ make $t|\lambda_{k+1}-\lambda_k|$ small
+only once $z_k\gtrsim t$. Thus the potentially dangerous frequencies at time $t$ are precisely those
+lying in the intermediate window $[\sqrt{t},t]$, leading to the following exact characterisation.
 
-\begin{thm}[\lean{window_criterion_iff}]\label{thm:window}
-Let $z_0>0$ and $z_{k+1}\ge z_k+\ep$ for some $\ep>0$. Then \eqref{bndel} holds if and only if
-there is $W\in\N$ such that every window $[\sqrt s,s]$, $s\ge1$, contains at most $W$ of the numbers
-$z_k$.
+\begin{thm}\label{thm:window}
+Let $(z_k)_{k\ge 0}$ be a sequence of real numbers satisfying $z_0>0$ and $z_{k+1}\ge z_k+\ep$ for
+some $\ep>0$ and all $k\ge 0$. Then \eqref{bndel} holds if and only if there exists $W\in\N$ such
+that every window $[\sqrt s,s]$, $s\ge1$, contains at most $W$ terms of the sequence $(z_k)$.
 \end{thm}
 \begin{proof}[Proof of sufficiency]
-We use $|\lambda_{k+1}-\lambda_k|\le z_k^{-1}-z_{k+1}^{-1}$, $|e^{t\lambda_k}|=e^{-t/(1+z_k^2)}$, and the
-fact that $\exp$ is $1$-Lipschitz on $\{\Re\le0\}$. For $t\le1$ the sum in \eqref{bndel} is at most
-$t\sum_k(z_k^{-1}-z_{k+1}^{-1})\le1/z_0$. Let $t\ge1$, $u:=\sqrt t$, $\varrho:=\sqrt u$, and split the
-indices into five groups. (i) $z_{k+1}<\varrho$: there are at most $\varrho/\ep+1$ such $k$, and each term is
-at most $2e^{-t/(1+\varrho^2)}\le2e^{-u/2}$; since $ue^{-u/2}\le2$, this group contributes at most
-$2(2/\ep+1)$. (ii) $\varrho\le z_{k+1}\le u$ and (iii) $u<z_{k+1}\le t$: by the window condition for
-$s=u$ and $s=t$ each group has at most $W$ elements, and contributes at most $2W$. (iv) The index
-with $z_k\le t<z_{k+1}$, if any, contributes at most $2$. (v) $z_k>t$: these terms are bounded by
-$t(z_k^{-1}-z_{k+1}^{-1})$, which telescopes to at most $1$. Hence \eqref{bndel} holds with the
-constant $\max(1/z_0,\,2(2/\ep+1)+4W+3)$ (\lean{window_criterion}).
+Observe first that $|\lambda_{k+1}-\lambda_k|\le z_k^{-1}-z_{k+1}^{-1}$, that
+$|e^{t\lambda_k}|=e^{-t/(1+z_k^2)}$, and that the exponential function is $1$-Lipschitz on
+$\{\Re z\le0\}$. When $0\le t\le1$, the Lipschitz estimate immediately bounds the series in
+\eqref{bndel} by $t\sum_{k\ge 0}(z_k^{-1}-z_{k+1}^{-1})\le1/z_0$. Suppose now that $t\ge1$, put
+$u:=\sqrt t$ and $\varrho:=\sqrt u=t^{1/4}$, and partition the summation indices $k\ge 0$ into five
+ranges:
+\begin{enumerate}[(i)]
+\item Indices with $z_{k+1}<\varrho$: since $z_{k+1}\ge z_0+(k+1)\ep$, there are at most
+$\varrho/\ep+1$ such indices, and for each of them both $|e^{\lambda_k t}|$ and
+$|e^{\lambda_{k+1}t}|$ are bounded by $e^{-t/(1+\varrho^2)}\le e^{-u/2}$. Using the elementary bound
+$\varrho e^{-u/2}\le ue^{-u/2}\le2$, we see that this range contributes at most $2(2/\ep+1)$.
+\item Indices with $\varrho\le z_{k+1}\le u$: applying the window hypothesis with $s=u$ shows that
+at most $W$ indices fall in this range, contributing at most $2W$.
+\item Indices with $u<z_{k+1}\le t$: applying the window hypothesis with $s=t$ again gives at most
+$W$ indices, contributing at most $2W$.
+\item At most one transition index satisfies $z_k\le t<z_{k+1}$, and it contributes at most $2$.
+\item Indices with $z_k>t$: here $|e^{\lambda_{k+1}t}-e^{\lambda_k t}|\le t(z_k^{-1}-z_{k+1}^{-1})$,
+which telescopes over $z_k>t$ to at most $t/t=1$.
+\end{enumerate}
+Combining these bounds shows that \eqref{bndel} holds with supremum at most
+$\max\bigl(1/z_0,\,2(2/\ep+1)+4W+3\bigr)$.
 \end{proof}
 \begin{proof}[Outline of necessity]
-The formal proof (\lean{window_of_variation_bounded}) averages the
-variation over $t=\tau T$, $\tau\in[1,2]$. For $\Re w\ge0$ one has
-$|e^w-1|\ge\frac12(1-\cos\Im w)$, and $\int_1^2(1-\cos\beta\tau)\,d\tau\ge\min(\frac13,2c^2/\pi^2)$ for
-$|\beta|\ge c$. Applied to consecutive points of a window, this bounds the number of points in each
-dyadic shell of the window and the length of chains with ratio at least $2$ in terms of the
-supremum in \eqref{bndel}; combining the two bounds gives $W$. We refer to the formal proof for the
-bookkeeping.
+Suppose conversely that \eqref{bndel} holds with finite supremum $V$. In our formalised proof (see
+Appendix~\ref{app:lean}), we average the variation sum over $t=\tau T$ for $\tau\in[1,2]$ at
+suitably chosen scales $T\ge 1$. Using the elementary inequality $|e^w-1|\ge\frac12(1-\cos\Im w)$
+for $\Re w\ge0$ together with the lower bound
+$\int_1^2(1-\cos\beta\tau)\,d\tau\ge\min(\frac13,2c^2/\pi^2)$ valid whenever $|\beta|\ge c>0$, one
+shows that consecutive points of $(z_k)$ lying in a given dyadic shell of $[\sqrt{s},s]$ contribute
+a definite positive amount to the averaged variation, while any chain of points in $[\sqrt{s},s]$
+growing by factors of at least $2$ is likewise bounded in length in terms of $V$. Combining the
+per-shell bound with the bound on the number of occupied dyadic shells yields a uniform constant
+$W\in\N$; we refer to the formalised proof for the detailed bookkeeping.
 \end{proof}
 
-For the sequence $y_k$ every window contains at most one point
-(\lean{y_window}), and Hadamard lacunarity $z_k^2<z_{k+M}$ implies the
-window condition with $W=M$ (\lean{window_of_hadamard}).
+In particular, Theorem~\ref{thm:window} explains why, in \cite[Section~4]{Zwart2026note},
+uniform boundedness could be established only for doubly exponential sequences: polynomial and singly
+exponential sequences pack unboundedly many terms into $[\sqrt{s},s]$ as $s\to\infty$ and therefore
+violate \eqref{bndel}, whereas for Zwart's
+tower $y_{k+1}=y_k^2+1$ every window $[\sqrt{s},s]$ contains at most one point, and more generally
+any sequence satisfying the Hadamard-type super-lacunarity condition $z_k^2<z_{k+M}$ obeys the
+window condition with $W=M$.
 
 \section{Open problems}\label{sec:open}
 
-The $\mathcal A$-stability threshold $n\le m+2$ of Ehle and of Wanner, Hairer and N{\o}rsett
-concerns the power scheme $r(tA/n)^n$ with $r$ fixed, for which the stability theory is classical
-\cite{Brenner1979Rational} and, on Hilbert spaces, \cite[Theorems~1.3 and
-1.4]{GomilkoTomilov2024Rational}. For the Pad\'e \emph{sequence} $r_{[n,n+k]}(tA)$, $n\to\infty$, the
-situation is different. Gomilko and Tomilov \cite[Theorem~1.5]{GomilkoTomilov2024Rational}
-proved, for $k=1$ and bounded semigroups on Hilbert spaces,
+The $\mathcal A$-stability threshold $n\le m+2$ of Ehle and of Wanner, Hairer, and N{\o}rsett
+governs the power scheme $r(tA/n)^n$ with a fixed rational function $r$, for which the Banach-space
+and Hilbert-space stability theories are described in \cite{Brenner1979Rational} and
+\cite[Theorems~1.3 and 1.4]{GomilkoTomilov2024Rational}. When one instead approximates $e^{-tA}$ directly
+by the subdiagonal Pad\'e \emph{sequence} $r_{[n,n+k]}(tA)$ as $n\to\infty$ at fixed $k\ge 1$, the
+analytic picture changes substantially. For the first subdiagonal $k=1$ and any bounded
+$C_0$-semigroup $(e^{-tA})_{t\ge 0}$ on a Hilbert space, Gomilko and Tomilov
+\cite[Theorem~1.5]{GomilkoTomilov2024Rational} established the error estimate
 \[
 \|e^{-tA}x-r_{[n,n+1]}(tA)x\|\le\frac{\pi M^2t^s}{n^s}\bigl(C+4\log(2n+1)\bigr)\|A^sx\|,
 \]
-and asked whether the logarithmic term can be omitted, and whether
-$\sup_n\|r_{[n,n+1]}(tA)\|<\infty$.
+and asked whether the logarithmic factor $\log(2n+1)$ can be omitted, as well as whether the
+operators $r_{[n,n+1]}(tA)$ are uniformly bounded in $n$, i.e.\ whether
+$\sup_{n\ge 1}\|r_{[n,n+1]}(tA)\|<\infty$.
 
-\emph{Numerical observations.} By an exact Routh--Hurwitz test, all poles of $r_{[n,n+k]}$ lie in
-$\{\Re z<0\}$ for $k\le4$ and $n\le40$; for $5\le k\le14$ this holds for $n>n_*(k)$, where
-$n_*(5),\dots,n_*(14)=0,2,6,10,16,24,33,44,58,74$. For $k=3$ one finds
-$\sup_y|r_{[n,n+3]}(iy)|-1\approx1.1\cdot10^{-4},\,6.6\cdot10^{-7},\,4.2\cdot10^{-11}$ for $n=5,10,20$,
-consistently with Theorem~\ref{thm:imag}, and the computed seminorm
-$\|r_{[n,n+k]}\|_{\Bq}$ stays near $1.25$, $1.08$ and $1.03$ for $k=1,2,3$ in the computed range,
-without visible growth in $n$.
+\emph{Numerical observations.} An exact arithmetic Routh--Hurwitz test shows that all poles of
+$r_{[n,n+k]}$ lie in the open left half-plane $\{\Re z<0\}$ for $1\le k\le4$ and $n\le40$; for
+$5\le k\le14$ the same left half-plane localisation holds for all tested $n>n_*(k)$, where the
+observed threshold values are $n_*(5),\dots,n_*(14)=0,2,6,10,16,24,33,44,58,74$. Along the third
+subdiagonal $k=3$, numerical evaluation gives
+$\sup_{y\in\R}|r_{[n,n+3]}(iy)|-1\approx1.1\cdot10^{-4},\,6.6\cdot10^{-7},\,4.2\cdot10^{-11}$ for
+$n=5,10,20$, in agreement with Theorem~\ref{thm:imag}, while numerical quadrature of the Besov
+seminorm $\|r_{[n,n+k]}\|_{\Bq}$ remains near $1.25$, $1.08$, and $1.03$ for $k=1,2,3$ across the
+computed range of $n$, with no visible growth in $n$.
+
+These numerical findings motivate the following two problems.
 
 \begin{problem}\label{op4}
-Let $k\ge1$ be fixed, and let $n_*(k)$ be such that all poles of $r_{[n,n+k]}$ lie in
-$\{\Re z<0\}$ for $n>n_*(k)$. Prove that
+Let $k\ge1$ be fixed, and suppose that there exists $n_*(k)\in\N$ such that all poles of
+$r_{[n,n+k]}$ lie in $\{\Re z<0\}$ for every $n>n_*(k)$. Prove that
 \[
 \sup_{n>n_*(k)}\|r_{[n,n+k]}\|_{\Bes}<\infty,\qquad
 \|f\|_{\Bes}=\|f\|_\infty+\int_0^\infty\sup_{y\in\R}|f'(x+iy)|\,dx .
 \]
 \end{problem}
-By the $\Bes$-calculus, a positive answer would give
-$\sup_n\|r_{[n,n+k]}(tA)\|<\infty$ for every bounded $C_0$-semigroup on a Hilbert space and remove the
-factor $\log(2n+1)$ above; for $k=1$ it would answer the question of Gomilko and Tomilov. The
-dichotomy $k\in\{1,2\}$ versus $k\ge3$ suggested by $\mathcal A$-stability is not expected here:
-Theorem~\ref{thm:imag} shows that the excess of $|r_{[n,n+3]}(iy)|$ over $1$ is confined to
-$|y|<\sqrt{(n+1)(n+3)}$ and, numerically, decays rapidly in $n$.
+Via the $\Bes$-calculus on Hilbert spaces, an affirmative solution to Problem~\ref{op4} would
+immediately yield $\sup_{n>n_*(k)}\|r_{[n,n+k]}(tA)\|<\infty$ for every bounded $C_0$-semigroup on a
+Hilbert space and eliminate the logarithmic factor $\log(2n+1)$ in the error bound above; in
+particular, for $k=1$ it would answer both questions posed by Gomilko and Tomilov. Notably, the
+sharp dichotomy between $k\in\{1,2\}$ and $k\ge3$ that characterises $\mathcal A$-stability of the
+iterated power scheme $r(tA/m)^m$ is not expected to persist for the single-evaluation sequence
+$(r_{[n,n+k]}(tA))_{n}$: as Theorem~\ref{thm:imag} demonstrates for $k=3$, the boundary overshoot
+$|r_{[n,n+3]}(iy)|>1$ is confined to the interval $|y|<\sqrt{(n+1)(n+3)}$ and, numerically, decays
+rapidly to $0$ as $n\to\infty$.
 
 \begin{problem}\label{op4b}
-Find the exact order of growth, as $n\to\infty$, of the norm of $r_{[n,n+k]}$ in the algebra
-$\mathcal{LM}(\C_+)$ of Laplace transforms of bounded measures. The results of Egert and Rozendaal
-\cite{Egert2013Convergence} give a loss of at most $n^{1/2}$ for $k=1$; is the exponent $1/2$ sharp?
+Determine the exact asymptotic order of growth, as $n\to\infty$, of the norm of $r_{[n,n+k]}$ in the
+Hille--Phillips algebra $\mathcal{LM}(\C_+)$ of Laplace transforms of bounded Borel measures on
+$[0,\infty)$. For $k=1$, the Banach-space results of Egert and Rozendaal
+\cite{Egert2013Convergence} correspond to a loss of at most $n^{1/2}$; is the exponent $1/2$ sharp?
 \end{problem}
 
 \appendix
 \section{Formalised statements}\label{app:lean}
 
-All identifiers below are in the namespace \lean{OperatorTheoryNotes.<Module>}; the module is given
-first, then the declaration name.
+Every declaration below resides in the namespace \lean{OperatorTheoryNotes.<Module>}; in each
+entry the module name is given first, followed by the corresponding Lean declaration names.
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.75\textwidth}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.73\textwidth}}
 \textbf{Statement} & \textbf{Module and identifier}\\ \hline\endhead
 Prop.~\ref{prop:besovalg} & \lean{AnalyticBesovCalculus}: \lean{bNorm_mul_le}, \lean{bNorm_dilation}\\
 Prop.~\ref{prop:bcalc} & \lean{PlancherelBesovBridge}: \lean{norm_bCalculus_besovGenerator_le}, \lean{norm_besovPairing_le}; \lean{AnalyticBesovCalculus}: \lean{bCalculus_diagonal_apply_of_accretive}\\
@@ -761,22 +1040,23 @@ Theorem~\ref{thm:block} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \le
 Corollary~\ref{cor:family} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{diagonal_pade_unbounded_all_orders_hilbert}\\
 Theorem~\ref{thm:single} (parts) & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{norm_blockSemigroup_le}, \lean{blockSemigroup_add}, \lean{blockPade_directSum_not_powerBounded}; \lean{CogeneratorAndDiagonalPade}: \lean{diagLp_not_powerBounded}\\
 Prop.~\ref{prop:nocalc} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{not_bddAbove_norm_pow_of_uniform_calculus}\\
-Remark~\ref{rem:geom} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{three_pow_phase_lock_block_lower}, \lean{three_pow_phase_lock_not_uniformly_bounded}, \lean{tower_one_doubleLog_bounds}\\
+Section~\ref{sec:tower}, Remark~\ref{rem:geom} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{three_pow_phase_lock_block_lower}, \lean{three_pow_phase_lock_not_uniformly_bounded}, \lean{tower_one_doubleLog_bounds} ($0$-based indexing)\\
 Theorem~\ref{thm:wronskian} & \lean{SubdiagonalPadeWronskian}: \lean{pade_wronskian_normalized}, \lean{pade_wronskian_deriv_eval}, \lean{WtRec}\\
 Prop.~\ref{prop:defect} & \lean{SubdiagonalPadeAllOrders}: \lean{defect_dvd}\\
 Theorem~\ref{thm:imag} & \lean{SubdiagonalPadeAllOrders}: \lean{imag_axis_first_subdiag}, \lean{imag_axis_second_subdiag}, \lean{imag_axis_third_subdiag}, \lean{padeDefect_third}\\
-Corollary after Thm.~\ref{thm:imag} & \lean{SubdiagonalPadeAllOrders}: \lean{first_subdiag_imag_axis_bound}, \lean{second_subdiag_imag_axis_bound}, \lean{third_subdiag_ratio_gt_one}, \lean{third_subdiag_ratio_lt_one}, \lean{third_subdiag_not_contractive}; \lean{SubdiagonalPadeWronskian}: \lean{Q03_pole_in_left_halfplane}\\
+Corollary~\ref{cor:imag} & \lean{SubdiagonalPadeAllOrders}: \lean{first_subdiag_imag_axis_bound}, \lean{second_subdiag_imag_axis_bound}, \lean{third_subdiag_ratio_gt_one}, \lean{third_subdiag_ratio_lt_one}, \lean{third_subdiag_not_contractive}; \lean{SubdiagonalPadeWronskian}: \lean{Q03_pole_in_left_halfplane}\\
 Lemma~\ref{lem:windows} & \lean{HorocycleConditionalBasis}: \lean{nested_windows}\\
 Lemma~\ref{lem:blowup} & \lean{HorocycleConditionalBasis}: \lean{simultaneous_blowup}, \lean{zwart_conjecture_simultaneous}, \lean{family_unbounded}, \lean{tail_not_unconditional}\\
 Theorem~\ref{thm:zwart} & \lean{HorocycleConditionalBasis}: \lean{zwart_no_C0_semigroup_schauder}, \lean{zwart_no_C0_semigroup}, \lean{eigen_action_of_generator}, \lean{grunblumBound_of_schauder}, \lean{complexUnconditional_iff_signUnconditional}, \lean{zwart_conjecture}\\
 Theorem~\ref{thm:window} & \lean{HorocycleConditionalBasis}: \lean{window_criterion_iff}, \lean{window_criterion}, \lean{window_of_variation_bounded}, \lean{y_window}, \lean{window_of_hadamard}\\
 \end{longtable}
 
-Not formalised: the identification of the generator of the direct sum and of $r_{[p,p]}(hA)$ with
-the direct sum of the blocks in Theorem~\ref{thm:single}; the homomorphism property of the
-$\Bes$-calculus; the error constant used in the paper proof of the third identity of
-Theorem~\ref{thm:imag} (the formal proof uses a direct coefficient computation instead); all
-numerical observations in Section~\ref{sec:open}.
+Not formalised: the identification of the generator of the infinite Hilbert direct sum with
+$-A=\bigoplus_i G_i$ and of $r_{[p,p]}(hA)$ with $\bigoplus_i r_{[p,p]}(-hG_i)$ in
+Theorem~\ref{thm:single}; the general Banach-algebra homomorphism property of the $\Bes$-calculus on
+Hilbert spaces; the Pad\'e remainder constant invoked in the paper proof of the third identity of
+Theorem~\ref{thm:imag} (for which the formal proof substitutes a direct binomial-coefficient
+evaluation); and all numerical observations in Section~\ref{sec:open}.
 
 \bibliographystyle{amsplain}
 \bibliography{refs_34,extra_refs_34}
