@@ -288,19 +288,38 @@ the operator $f(A)$ is then obtained from the resulting bounded sesquilinear for
 representation theorem.
 \end{proof}
 
-\begin{rem}
-The deeper facts that $f\mapsto f(A)$ is a Banach-algebra homomorphism mapping $(z+\lambda)^{-1}$ to
-$(\lambda+A)^{-1}$ for $\Re\lambda>0$, and that \eqref{bcalc} extends to arbitrary bounded
-$C_0$-semigroups on Hilbert spaces with the estimate $\|f(A)\|\le|f(\infty)|+\pi M^2\|f\|_\Bq$, are
-established in \cite{BattyGomilkoTomilov2021BesovMathAnn} and
-\cite[Section~3.1]{GomilkoTomilov2024Rational}; those arguments are not part of our Lean
-formalisation. In particular, the scalar reproducing formula for $\Bes$, which would identify the
-double integral \eqref{bcalc} with $f(\lambda_k)$ on an eigenvector with eigenvalue $\lambda_k$, is
-not formalised: the formal counterpart of Proposition~\ref{prop:bcalc} only establishes absolute
-convergence of \eqref{bcalc} and the norm bound. Separately, for diagonal operators on $\ell^2$ with
-eigenvalues $\lambda_k\in\overline{\C}_+$, the formalisation contains a direct instance of the
-abstract operator calculus (the bounded sesquilinear form and its Riesz representation) whose form
-is defined by coordinatewise multiplication, and verifies that it acts by multiplication by
+\begin{rem}\label{rem:bcalcres}
+That $f\mapsto f(A)$ is a Banach-algebra homomorphism, and that \eqref{bcalc} extends to arbitrary
+bounded $C_0$-semigroups on Hilbert spaces with the estimate
+$\|f(A)\|\le|f(\infty)|+\pi M^2\|f\|_\Bq$, is established in \cite{BattyGomilkoTomilov2021BesovMathAnn}
+and \cite[Section~3.1]{GomilkoTomilov2024Rational}; these arguments are not part of our Lean
+formalisation. What is formalised, for contraction semigroups, is the reproducing property of
+\eqref{bcalc} on resolvents. For $\Re\lambda>0$ the function $f_\lambda(z):=(z+\lambda)^{-1}$
+belongs to $\Bes$, with $\sup_{\beta\in\R}|f_\lambda'(\alpha+i\beta)|=(\alpha+\Re\lambda)^{-2}$,
+$\|f_\lambda\|_\Bq=(\Re\lambda)^{-1}$ and $f_\lambda(\infty)=0$, and \eqref{bcalc} gives
+$f_\lambda(A)=(\lambda+A)^{-1}$. The proof is a direct computation. One first writes
+$\langle(z+A)^{-2}x,y\rangle=\int_0^\infty te^{-zt}\langle e^{-tA}x,y\rangle\,dt$ for $\Re z>0$,
+comparing the complex derivative of $z\mapsto(z+A)^{-1}x$ obtained from the resolvent identity with
+that of the Laplace integral. For fixed $\alpha>0$ the $\beta$-integral in \eqref{bcalc} is then
+evaluated by Fubini's theorem and the Fourier inversion formula
+$\int_\R e^{i\beta t}(c+i\beta)^{-2}\,d\beta=2\pi te^{-ct}$ ($t>0$, $\Re c>0$), applied with
+$c=\alpha+\lambda$; this leaves
+$\int_0^\infty\!\int_0^\infty4\alpha t^2e^{-(2\alpha+\lambda)t}\langle e^{-tA}x,y\rangle\,dt\,d\alpha$,
+and $\int_0^\infty4\alpha t^2e^{-2\alpha t}\,d\alpha=1$ turns it into the Laplace transform of
+$t\mapsto\langle e^{-tA}x,y\rangle$ at $\lambda$.
+
+The map $f\mapsto f(A)$ is linear on $\Bes$, which is also formalised. Hence
+$r(A)=r(\infty)I+\sum_ja_j(\lambda_j+A)^{-1}$ for every rational function
+$r(z)=r(\infty)+\sum_ja_j(z+\lambda_j)^{-1}$ whose poles $-\lambda_j$ are simple and lie in the open
+left half-plane. By \cite[Theorem~2.2]{SaffVarga1975zeros} (see Section~\ref{sec:open}), the poles of
+the subdiagonal approximants $r_{[n,n+k]}$ with $1\le k\le4$ lie in $\{\Re z<0\}$; whenever they are
+also simple, the formula identifies $r_{[n,n+k]}(tA)$, $t>0$, defined through \eqref{bcalc}, with
+the corresponding combination of resolvents. The location of the poles is used here as a quoted
+result and is not formalised, and poles of higher order, which would require multiplicativity, are
+not covered. Separately, for diagonal operators on $\ell^2$ with eigenvalues
+$\lambda_k\in\overline{\C}_+$, the formalisation contains a direct instance of the abstract
+operator calculus (the bounded sesquilinear form and its Riesz representation) whose form is
+defined by coordinatewise multiplication, and verifies that it acts by multiplication by
 $f(1+\lambda_k)$; this instance is not derived from \eqref{bcalc} (see Appendix~\ref{app:lean}).
 \end{rem}
 
@@ -556,8 +575,9 @@ diverges as $n\to\infty$ because $\alpha>0$.
 \end{proof}
 
 Passing from the finite-dimensional family of Corollary~\ref{cor:family} to a single unbounded
-generator on a separable Hilbert space is a standard direct-sum argument, which we carry out on
-paper.
+generator on a separable Hilbert space is a standard direct-sum argument. We first give the proof
+on paper; Proposition~\ref{prop:singleformal} below is a variant in which every step except the
+identification of the generator is formalised.
 
 \begin{thm}\label{thm:single}
 Let $p\ge1$, $\alpha\in(0,1)$, and $h>0$. There exists a closed, densely defined linear operator $A$
@@ -600,10 +620,64 @@ For $p=1$, Theorem~\ref{thm:single} is a qualitative consequence of
 stable semigroup is constructed that exhibits instability simultaneously for all step sizes $h>0$,
 with the explicit quantitative lower bound $\|\mathsf C_h(G)^m\|\gtrsim(\log\log m)^\alpha$. Here we
 do not pursue growth rates for $p\ge2$, and the step size $h>0$ in Theorem~\ref{thm:single} is fixed
-in advance. As recorded in Appendix~\ref{app:lean}, the final deduction of non-power-boundedness of
-$\bigoplus_i r(-hG_i)$ is formalised in Lean, but only under the hypothesis
-$\sup_i\|r(-hG_i)\|<\infty$; this uniform bound, and the identification of $r(hA)$ with
-$\bigoplus_i r(-hG_i)$ via partial fractions, are proved above on paper only.
+in advance.
+\end{rem}
+
+The proof of Theorem~\ref{thm:single} bounds $\sup_i\|r(-hG_i)\|$ through Ehle's theorem and the
+partial-fraction representation of $r(hA)$. The following variant avoids both. It uses one
+semigroup for all orders $p$ at once, the order entering only through the step size, which is
+chosen to cancel the residue $2p(p+1)$ of Lemma~\ref{lem:residue}.
+
+\begin{prop}\label{prop:singleformal}
+Let $\alpha\in(0,1)$. For $n\in\N$ put $N(n):=\lceil4\pi|\mu_{2n+2}|\rceil+1$, and for
+$i=(n,k)\in\N\times\N$ put $m_i:=N(n)+k$, $E_i:=\C^{2(n+1)}$ and $G_i:=\frac{2m_i}{\pi}\,G_{n+1}$.
+On the Hilbert direct sum $H_\infty:=\bigoplus_iE_i$ the operators
+$T_\infty(t):=\bigoplus_ie^{tG_i}$, $t\ge0$, form a strongly continuous semigroup with
+$\|T_\infty(t)\|\le1+195\alpha/(1-\alpha)$. Moreover, for every $p\ge1$ and $h_p:=p(p+1)$:
+\begin{enumerate}[(i)]
+\item $Q_{p,p}(-h_pG_i)$ is invertible and $\|r_{[p,p]}(-h_pG_i)\|\le3+20\alpha/(1-\alpha)$ for
+every $i\in\N\times\N$;
+\item the bounded operator $R_p:=\bigoplus_ir_{[p,p]}(-h_pG_i)$ on $H_\infty$ satisfies
+$\sup_{m\ge1}\|R_p^m\|=\infty$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+The semigroup law and the norm bound follow blockwise from $e^{(s+t)G_i}=e^{sG_i}e^{tG_i}$ and from
+Proposition~\ref{prop:sgbound}; strong continuity follows from the uniform bound and the continuity
+of $t\mapsto T_\infty(t)x$ for finitely supported $x$, which are dense in $H_\infty$.
+
+For (i), note that $-h_pG_i=\tau_{m_i}A_{n+1}$ with $\tau_m=2p(p+1)m/\pi$ as in
+Theorem~\ref{thm:block}. With $w_j:=1/(\tau_{m_i}\lambda_j)=\pi\mu_j/(2p(p+1)m_i)$ we have
+$p(p+1)|w_j|=x_j:=\pi|\mu_j|/(2m_i)$. Since $y_{k+1}=y_k^2+1$ and $y_k\ge2$ give
+$|\mu_{k+1}|\ge2|\mu_k|$, we obtain
+$\sum_{j=1}^{2n+2}x_j\le\pi|\mu_{2n+2}|/m_i\le\frac14$ by the choice of $N(n)$. Next,
+$(p+j)!/(p-j)!=\prod_{l=1}^{j}\bigl(p(p+1)-l(l-1)\bigr)\le(p(p+1))^j$, so \eqref{diagcoef} gives
+$c_{p,p-j}\le(p(p+1))^jc_{p,p}$ for $0\le j\le p$. Consequently
+$|q_p(w)-c_{p,p}|\le c_{p,p}\sum_{j\ge1}(p(p+1)|w|)^j\le2c_{p,p}\,p(p+1)|w|$ whenever
+$p(p+1)|w|\le\frac12$, and therefore, whenever $p(p+1)|w|\le\frac14$, the denominator $q_p(-w)$ does
+not vanish and $|R_p(w)-1|\le8p(p+1)|w|$. Applied to $w=w_j$, this shows
+$P_p(-\tau_{m_i}\lambda_j)=(-\tau_{m_i}\lambda_j)^pq_p(-w_j)\ne0$, so that
+$Q_{p,p}(-h_pG_i)=P_p(\tau_{m_i}A_{n+1})$ is invertible and
+$r_{[p,p]}(-h_pG_i)=\Delta_\xi$ with $\xi_j=(-1)^pR_p(w_j)$ by \eqref{RpPade}. Moreover
+$|\xi_j|\le1+8x_j\le3$ and $\sum_{j=1}^{2n+1}|\xi_j-\xi_{j+1}|\le16\sum_{j=1}^{2n+2}x_j\le4$, and
+\eqref{mult2} yields (i). In particular $R_p$ is bounded with $\|R_p\|\le3+20\alpha/(1-\alpha)$.
+
+For (ii), let $n\in\N$. By Theorem~\ref{thm:block} applied to $A_{n+1}$ there is an integer
+$m\ge N(n)$ with $\|r_{[p,p]}(\tau_mA_{n+1})^m\|\ge\frac14e^{-\pi}(n+1)^\alpha$. For
+$i:=(n,m-N(n))$ we have $m_i=m$ and $-h_pG_i=\tau_mA_{n+1}$, hence
+$\|R_p^m\|\ge\|r_{[p,p]}(-h_pG_i)^m\|\ge\frac14e^{-\pi}(n+1)^\alpha$, and this is unbounded in $n$.
+\end{proof}
+
+\begin{rem}
+Proposition~\ref{prop:singleformal} is formalised in Lean in full (see Appendix~\ref{app:lean}). If
+$-A$ denotes the generator of $(T_\infty(t))_{t\ge0}$, then for a given $p\ge1$ and $h>0$ the
+operator $A_{p,h}:=(h_p/h)A$ satisfies $\sup_{t\ge0}\|e^{-tA_{p,h}}\|\le1+195\alpha/(1-\alpha)$ and
+$r_{[p,p]}(hA_{p,h})=r_{[p,p]}(h_pA)$, so Theorem~\ref{thm:single} follows once $r_{[p,p]}(h_pA)$ is
+identified with $R_p$. This identification, together with the closedness of $A$ and the
+identification of $-A=\bigoplus_iG_i$ as the generator of $T_\infty$, is the part of the argument
+that remains on paper. The bound in (i) does not rely on the $\mathcal A$-stability of $r_{[p,p]}$:
+it only uses that the points $w_j$ lie in the disc $p(p+1)|w|\le\frac14$, where the denominator
+$q_p(-w)$ is controlled by the elementary coefficient estimate above.
 \end{rem}
 
 Corollary~\ref{cor:family} also implies an abstract obstruction for any functional calculus that is
@@ -1068,6 +1142,16 @@ same supremum norm, which holds on $\C_+$ because $z\mapsto tz$ maps $\C_+$ onto
 \lean{AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive} concerns
 the direct diagonal instance described after Proposition~\ref{prop:bcalc}, which multiplies by
 $f(1+\lambda_k)$; it does not formalise the reduction of \eqref{bcalc} to $f(\lambda_k)$.
+The formal counterparts of Remark~\ref{rem:bcalcres} concern the calculus
+\lean{PlancherelBesovBridge.besovGenerator} of a contraction semigroup, in which the inner product
+is conjugate-linear in the first variable and $A$ corresponds to $-$(generator); the additivity
+statement \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_add} assumes that
+both summands lie in $\Bes$ (their sum then does, by
+\lean{BesovRationalReproducingAndInfinitePade.memBesov_add}). In the formal counterpart of
+Proposition~\ref{prop:singleformal}, Pad\'e schemes are written for $e^{z}$ as in
+\cite{LoristMeyriesVeraar2026Inverse}, so that the formal operator \texttt{padeOp} applied
+to $h_pG_i$ is $r_{[p,p]}(-h_pG_i)$ of the text, and the tower is indexed from $0$, so that $\mu_{2n+2}$ appears
+as \texttt{towerMu (2 * n + 1)}.
 \lean{SubdiagonalPadeAllOrders.third_subdiag_ratio_gt_one} takes $Q_{n,n+3}(it)\ne0$ as a
 hypothesis, which in the text is supplied by \cite[Theorem~2.2]{SaffVarga1975zeros} (not
 formalised), whereas \lean{SubdiagonalPadeAllOrders.third_subdiag_not_contractive} proves
@@ -1077,6 +1161,7 @@ unconditionally that at $z=i$ either $Q_{n,n+3}(i)=0$ or $|r_{[n,n+3]}(i)|>1$.
 \textbf{Statement} & \textbf{Module and identifier}\\ \hline\endhead
 Prop.~\ref{prop:besovalg} & \lean{AnalyticBesovCalculus.bNorm_mul_le}, \lean{AnalyticBesovCalculus.bNorm_dilation}\\
 Prop.~\ref{prop:bcalc} & \lean{PlancherelBesovBridge.norm_bCalculus_besovGenerator_le}, \lean{PlancherelBesovBridge.norm_besovPairing_le}, \lean{AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive}\\
+Remark~\ref{rem:bcalcres} & \lean{BesovRationalReproducingAndInfinitePade.memBesov_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.colSup_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.b0Seminorm_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.valueAtInfinity_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.resolvent_resolvent_eq_integral}, \lean{BesovRationalReproducingAndInfinitePade.integral_cexp_mul_inv_sq}, \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_add}, \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_const_mul}, \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_simpleRational}\\
 Lemma~\ref{lem:residue} & \lean{CogeneratorAndDiagonalPade.padeCoeff_ratio}, \lean{CogeneratorAndDiagonalPade.hasDerivAt_padeR}, \lean{CogeneratorAndDiagonalPade.padeR_zero}, \lean{CogeneratorAndDiagonalPade.padeNum_ratio_eq}\\
 Prop.~\ref{prop:scalar} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.padeR_pow_tendsto_exp}\\
 \eqref{mult1}--\eqref{mult3} & \lean{ToeplitzBasisConstruction.toeplitz_basis}, \lean{ToeplitzBasisConstruction.norm_mult_le_max}, \lean{ToeplitzBasisConstruction.norm_mult_le_variation}, \lean{ToeplitzBasisConstruction.norm_mult_alt}\\
@@ -1086,6 +1171,7 @@ Prop.~\ref{prop:sgbound} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.norm
 Theorem~\ref{thm:block} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.padeOp_towerGen_pow_eventually_ge}\\
 Corollary~\ref{cor:family} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.diagonal_pade_unbounded_all_orders_hilbert}\\
 Theorem~\ref{thm:single} (parts) & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.norm_blockSemigroup_le}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.blockSemigroup_add}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.blockPade_directSum_not_powerBounded}, \lean{CogeneratorAndDiagonalPade.diagLp_not_powerBounded}\\
+Prop.~\ref{prop:singleformal} & \lean{BesovRationalReproducingAndInfinitePade.single_hilbert_semigroup_diagonal_pade_unbounded_all_orders}, \lean{BesovRationalReproducingAndInfinitePade.infSemigroup_add}, \lean{BesovRationalReproducingAndInfinitePade.norm_infSemigroup_le}, \lean{BesovRationalReproducingAndInfinitePade.continuous_infSemigroup_apply}, \lean{BesovRationalReproducingAndInfinitePade.padeCoeff_le}, \lean{BesovRationalReproducingAndInfinitePade.norm_padeR_sub_one_le}, \lean{BesovRationalReproducingAndInfinitePade.padeBlock_denominator}, \lean{BesovRationalReproducingAndInfinitePade.norm_padeOp_padeBlockGen_le}, \lean{BesovRationalReproducingAndInfinitePade.infPadeStep_not_powerBounded}\\
 Prop.~\ref{prop:nocalc} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.not_bddAbove_norm_pow_of_uniform_calculus}\\
 Section~\ref{sec:tower}, Remark~\ref{rem:geom} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.three_pow_phase_lock_block_lower}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.three_pow_phase_lock_not_uniformly_bounded}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.tower_one_doubleLog_bounds} ($0$-based indexing)\\
 Theorem~\ref{thm:wronskian} & \lean{SubdiagonalPadeWronskian.SubPadeComplete.pade_wronskian_normalized}, \lean{SubdiagonalPadeWronskian.SubPadeComplete.pade_wronskian_deriv_eval}, \lean{SubdiagonalPadeWronskian.SubPadeComplete.WtRec}\\
@@ -1099,10 +1185,11 @@ Theorem~\ref{thm:window} & \lean{HorocycleConditionalBasis.window_criterion_iff}
 \end{longtable}
 
 Not formalised: the theorems of Ehle and of Saff and Varga on the zeros of Pad\'e denominators
-used in Corollaries~\ref{cor:family} and~\ref{cor:imag} and in Section~\ref{sec:open}; the identification of the generator of the infinite Hilbert direct sum with
+used in Corollaries~\ref{cor:family} and~\ref{cor:imag}, in Remark~\ref{rem:bcalcres} and in
+Section~\ref{sec:open}; the identification of the generator of the infinite Hilbert direct sum with
 $-A=\bigoplus_i G_i$ and of $r_{[p,p]}(hA)$ with $\bigoplus_i r_{[p,p]}(-hG_i)$ in
-Theorem~\ref{thm:single}; the general Banach-algebra homomorphism property of the $\Bes$-calculus on
-Hilbert spaces; the Pad\'e remainder constant invoked in the paper proof of the third identity of
+Theorem~\ref{thm:single} and Proposition~\ref{prop:singleformal}; the multiplicativity of the
+$\Bes$-calculus on Hilbert spaces and its extension to bounded, non-contractive semigroups; the Pad\'e remainder constant invoked in the paper proof of the third identity of
 Theorem~\ref{thm:imag} (for which the formal proof substitutes a direct binomial-coefficient
 evaluation); and all numerical observations in Section~\ref{sec:open}.
 
