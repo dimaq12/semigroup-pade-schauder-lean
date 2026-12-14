@@ -214,8 +214,7 @@ and~\ref{sec:zwart}. Analytical steps carried out only on paper---most notably t
 finite-dimensional block family to an unbounded generator on an infinite-dimensional Hilbert direct
 sum in Theorem~\ref{thm:single}---as well as the numerical experiments in Section~\ref{sec:open},
 are explicitly identified as such both in the text and in Appendix~\ref{app:lean}. The Lean sources
-are available at \url{https://github.com/dimaq12/semigroup-pade-schauder-lean} (with the companion
-library \url{https://github.com/dimaq12/operator-theory-lean}).
+are available at \url{https://github.com/dimaq12/semigroup-pade-schauder-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173368}), with the companion library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173375}).
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -338,9 +337,11 @@ For every integer $p\ge1$ one has $c_{p,p-1}=p(p+1)c_{p,p}$ and $R_p'(0)=2p(p+1)
 \]
 \end{lemma}
 \begin{proof}
-From \eqref{diagcoef} we read off $c_{p,p}=p!/(2p)!$ and
-$c_{p,p-1}=(p+1)!\,p!/((2p)!\,(p-1)!)$, whence
-$c_{p,p-1}/c_{p,p}=(p+1)!/(p-1)!=p(p+1)$. Since $q_p'(0)=c_{p,p-1}$, differentiating \eqref{Rp} at
+From \eqref{diagcoef} we read off
+\[
+c_{p,p}=\frac{p!}{(2p)!},\qquad c_{p,p-1}=\frac{(p+1)!\,p!}{(2p)!\,(p-1)!},
+\]
+hence $c_{p,p-1}/c_{p,p}=(p+1)!/(p-1)!=p(p+1)$. Since $q_p'(0)=c_{p,p-1}$, differentiating \eqref{Rp} at
 $w=0$ gives
 \[
 R_p'(0)=\frac{q_p'(0)q_p(0)+q_p(0)q_p'(0)}{q_p(0)^2}=\frac{2c_{p,p-1}}{c_{p,p}}=2p(p+1).

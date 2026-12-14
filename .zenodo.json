@@ -1,0 +1,36 @@
+{
+  "title": "Instability of diagonal Padé approximants of bounded semigroups and non-generation on conditional Schauder bases (paper and Lean 4 formalisation)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "keywords": [
+    "C0-semigroups",
+    "Padé approximants",
+    "Crank-Nicolson scheme",
+    "conditional Schauder basis",
+    "Besov functional calculus",
+    "rational approximation",
+    "operator theory",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "description": "Paper and Lean 4 formalisation. Diagonal Padé schemes of all orders are shown to be unbounded on families of finite-dimensional generators of bounded semigroups; the Padé-Wronskian identity is established for all orders; and the two diagonal operators associated with conditional Schauder bases are shown not to generate C0-semigroups. The block families are formalised in Lean (13 modules, 817 audited declarations); the passage to a single direct-sum generator is proved on paper. The Lean 4 sources build with Mathlib v4.36.0; an axiom audit (AxiomAudit.lean) checks that every audited declaration depends at most on the standard axioms propext, Classical.choice and Quot.sound, with no sorry and no native_decide.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dimaq12/semigroup-pade-schauder-lean",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24958342",
+      "relation": "isPartOf",
+      "scheme": "doi"
+    }
+  ]
+}

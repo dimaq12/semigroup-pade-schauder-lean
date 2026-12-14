@@ -1,5 +1,9 @@
 # Diagonal Padé approximants of bounded semigroups and conditional Schauder bases
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25173368.svg)](https://doi.org/10.5281/zenodo.25173368)
+
+Author: Dmitry Serikov (dmitry.serikoff@gmail.com) · Repository: https://github.com/dimaq12/semigroup-pade-schauder-lean · Zenodo DOI: [10.5281/zenodo.25173368](https://doi.org/10.5281/zenodo.25173368) (all versions: [10.5281/zenodo.25173367](https://doi.org/10.5281/zenodo.25173367))
+
 Lean 4 formalisation accompanying the paper
 [*Instability of diagonal Padé approximants of bounded semigroups and non-generation on conditional Schauder bases*](paper/semigroup_pade_schauder.pdf).
 
