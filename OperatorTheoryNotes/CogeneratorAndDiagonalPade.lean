@@ -563,7 +563,11 @@ noncomputable def padeR (p : ℕ) (w : ℂ) : ℂ := padeRev p w / padeRev p (-w
 
 /-- **Residue at infinity of every diagonal Padé approximant.**  `R_p(0) = 1` and
 `R_p'(0) = 2 p (p+1)`, i.e. `(-1)^p r_{[p,p]}(z) = 1 + 2p(p+1)/z + o(1/z)` as `z → ∞`.
-(`p = 1`: `2·1·2 = 4`, matching `(1+z/2)/(1-z/2) = -(1 + 4/z + …)`.) -/
+(`p = 1`: `2·1·2 = 4`, matching `(1+z/2)/(1-z/2) = -(1 + 4/z + …)`.)
+Convention: in this file `r_{[p,p]}(z) = P_{p,p}(z)/P_{p,p}(-z)` is the Padé approximant of
+`e^{z}` (semigroups `e^{tA}`, as in Lorist–Meyries–Veraar).  For the approximant of `e^{-z}`
+(semigroups `e^{-tA}`), which is `z ↦ r_{[p,p]}(-z)`, the expansion reads
+`1 - 2p(p+1)/z + o(1/z)`. -/
 theorem padeR_zero (p : ℕ) : padeR p 0 = 1 := by
   unfold padeR
   rw [neg_zero, div_self]

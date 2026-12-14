@@ -200,11 +200,11 @@ prover (version 4.36.0) \cite{deMouraUllrich2021P34} using the Mathlib library
 \cite{Mathlib2020P34}. To keep the mathematical exposition uncluttered, we defer all Lean module and
 declaration names to Appendix~\ref{app:lean}, which provides a complete table matching each result
 in the text to its formal counterpart. All declarations reside in the namespace
-\lean{OperatorTheoryNotes.<Module>}, and every formalised theorem depends solely on the standard
-Lean axioms \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}.
+\lean{OperatorTheoryNotes}, and every formalised theorem depends solely on the standard
+Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 
 Proposition~2.1 of \cite{LoristMeyriesVeraar2026Inverse} together with its appendix is formalised in
-our module \lean{ToeplitzBasisConstruction}, independently of the authors' own Lean formalisation
+our module \texttt{ToeplitzBasisConstruction}, independently of the authors' own Lean formalisation
 \cite{Lorist2026InverseLean}. Two module names in Appendix~\ref{app:lean} contain the word
 ``horocycle''; this terminology reflects the geometric fact that the eigenvalues
 $\lambda_k=(-1+iy_k)^{-1}$ of Section~\ref{sec:tower} lie on the circle $|\lambda+\tfrac12|=\tfrac12$
@@ -232,7 +232,7 @@ For a function $f$ holomorphic on $\C_+$, we set
 \end{gather*}
 and denote by $\Bes$ the space of all holomorphic functions $f$ on $\C_+$ for which
 $\|f\|_\Bes<\infty$; see \cite{BattyGomilkoTomilov2021BesovMathAnn} and
-\cite[Section~3]{GomilkoTomilov2024Rational}. For every $f\in\Bes$, the limit at infinity
+\cite[Section~2]{GomilkoTomilov2024Rational}. For every $f\in\Bes$, the limit at infinity
 $f(\infty):=\lim_{t\to+\infty}f(t)$ exists in $\C$ and satisfies $|f(\infty)|\le\|f\|_\infty$.
 
 The space $\Bes$ forms a Banach algebra under pointwise multiplication, and its norm is invariant
@@ -260,14 +260,14 @@ Suppose now that $-A$ generates a contractive $C_0$-semigroup on a Hilbert space
 of Plancherel's theorem to the Laplace-transform representation of the squared resolvent yields the
 weak $L^1$-estimate
 $\int_\R|\langle(\alpha+i\beta+A)^{-2}x,y\rangle|\,d\beta\le\pi\alpha^{-1}\|x\|\|y\|$ for all
-$\alpha>0$ and $x,y\in H$; see \cite[Section~4]{GomilkoTomilov2024Rational}. Consequently, for each
+$\alpha>0$ and $x,y\in H$; see \cite[Section~3.1]{GomilkoTomilov2024Rational}. Consequently, for each
 $f\in\Bes$, the sesquilinear pairing
 \begin{equation}\label{bcalc}
 \langle f(A)x,y\rangle:=f(\infty)\langle x,y\rangle-\frac2\pi\int_0^\infty\!\!\int_\R\alpha\,
 f'(\alpha+i\beta)\,\langle(\alpha-i\beta+A)^{-2}x,y\rangle\,d\beta\,d\alpha
 \end{equation}
 defines a bounded linear operator $f(A)\in\Lin(H)$, as shown in
-\cite[(4.10)]{BattyGomilkoTomilov2021BesovMathAnn} and \cite[Section~4]{GomilkoTomilov2024Rational}.
+\cite[(4.10)]{BattyGomilkoTomilov2021BesovMathAnn} and \cite[Section~3.1]{GomilkoTomilov2024Rational}.
 
 \begin{prop}\label{prop:bcalc}
 If $-A$ generates a $C_0$-semigroup of contractions on a Hilbert space $H$ and $f\in\Bes$, then the
@@ -293,10 +293,15 @@ The deeper facts that $f\mapsto f(A)$ is a Banach-algebra homomorphism mapping $
 $(\lambda+A)^{-1}$ for $\Re\lambda>0$, and that \eqref{bcalc} extends to arbitrary bounded
 $C_0$-semigroups on Hilbert spaces with the estimate $\|f(A)\|\le|f(\infty)|+\pi M^2\|f\|_\Bq$, are
 established in \cite{BattyGomilkoTomilov2021BesovMathAnn} and
-\cite[Section~4]{GomilkoTomilov2024Rational}; those arguments are not part of our Lean
-formalisation. In the special case of diagonal operators on $\ell^2$ with eigenvalues in
-$\overline{\C}_+$, our formal construction verifies directly that \eqref{bcalc} reduces to
-coordinatewise multiplication by $f(\lambda_k)$ (see Appendix~\ref{app:lean}).
+\cite[Section~3.1]{GomilkoTomilov2024Rational}; those arguments are not part of our Lean
+formalisation. In particular, the scalar reproducing formula for $\Bes$, which would identify the
+double integral \eqref{bcalc} with $f(\lambda_k)$ on an eigenvector with eigenvalue $\lambda_k$, is
+not formalised: the formal counterpart of Proposition~\ref{prop:bcalc} only establishes absolute
+convergence of \eqref{bcalc} and the norm bound. Separately, for diagonal operators on $\ell^2$ with
+eigenvalues $\lambda_k\in\overline{\C}_+$, the formalisation contains a direct instance of the
+abstract operator calculus (the bounded sesquilinear form and its Riesz representation) whose form
+is defined by coordinatewise multiplication, and verifies that it acts by multiplication by
+$f(1+\lambda_k)$; this instance is not derived from \eqref{bcalc} (see Appendix~\ref{app:lean}).
 \end{rem}
 
 \subsection{Direct sums}
@@ -538,6 +543,11 @@ $G_i:=\frac{2p(p+1)m}{\pi h}\,G_{n+1}$ on $\C^{2(n+1)}$. Then
 \]
 \end{cor}
 \begin{proof}
+The operators $r_{[p,p]}(-hG_i)=P_{p,p}(-hG_i)\,Q_{p,p}(-hG_i)^{-1}$ are well defined for all $i$
+and $h>0$: by Ehle's theorem \cite{Ehle1973AStable} (see also \cite[Theorem~1.1]{SaffVarga1975zeros}),
+all zeros of $Q_{p,p}=P_p$ lie in the open left half-plane $\{\Re z<0\}$, whereas
+$\sigma(-hG_i)\subset\{\Re z\ge0\}$ because $G_i$ generates a bounded semigroup on a
+finite-dimensional space; hence $Q_{p,p}(-hG_i)=P_p(-hG_i)$ is invertible.
 The uniform semigroup bound is an immediate consequence of Proposition~\ref{prop:sgbound} applied at
 the rescaled time $t\cdot2p(p+1)m/(\pi h)\ge 0$. On the other hand, since
 $-hG_{(n,m)}=\tau_mA_{n+1}$, Theorem~\ref{thm:block} guarantees for every $n\in\N$ the existence of
@@ -756,9 +766,14 @@ particular, $r_{[n,n+3]}$ is never $\mathcal A$-stable.
 \begin{proof}
 Suppose that $Q_{n,n+k}(it)=0$ for some $t\in\R$ and $k\in\{1,2\}$. Since $Q_{n,n+k}(0)=1$, we must
 have $t\ne 0$, and then $F_{n,n+k}(it)=-|P_{n,n+k}(it)|^2\le0$, contradicting the strict positivity
-of the right-hand sides in Theorem~\ref{thm:imag} for $k=1,2$. The modulus inequalities for
-$k=1,2,3$ then follow directly from the signs of $|Q_{n,n+k}(it)|^2-|P_{n,n+k}(it)|^2$ in
-Theorem~\ref{thm:imag}.
+of the right-hand sides in Theorem~\ref{thm:imag} for $k=1,2$. For $k=3$ we use a classical
+theorem of Saff and Varga: by \eqref{pade}, $Q_{n,n+k}(z)=P^{+}_{n+k,n}(z)$, where
+$P^{+}_{a,b}$ denotes the numerator of the $(a,b)$ Pad\'e approximant to $e^{z}$ in the
+normalisation of \cite{SaffVarga1975zeros}, and by \cite[Theorem~2.2]{SaffVarga1975zeros} all zeros
+of $P^{+}_{a,b}$ lie in the open left half-plane whenever $a\le b+4$. Hence $Q_{n,n+k}$ has no zeros
+in the closed right half-plane for $0\le k\le4$ and all $n\ge0$; in particular,
+$Q_{n,n+3}(it)\ne0$ for all $t\in\R$. The modulus inequalities for $k=1,2,3$ then follow directly
+from the signs of $|Q_{n,n+k}(it)|^2-|P_{n,n+k}(it)|^2$ in Theorem~\ref{thm:imag}.
 \end{proof}
 
 Corollary~\ref{cor:imag} recovers, along the imaginary axis and in the range $m\le n\le m+3$, the
@@ -784,7 +799,13 @@ generate a $C_0$-semigroup on $X$, and remarks in \cite[Section~2, Remark~(4)]{Z
 think that both $A^{-1}$ and $A_{cc}^{-1}$ do not generate a $C_0$-semigroup on $X$.'' We establish
 this conjecture in full generality for arbitrary conditional Schauder bases of complex Banach spaces.
 
-Let us first fix terminology. A sequence $(\varphi_k)_{k\ge 1}$ in a complex Banach space $X$ is a
+Let us first fix terminology. Throughout this section the generator of a $C_0$-semigroup
+$(T(t))_{t\ge0}$ on a complex Banach space $X$ is the operator $B$ defined by
+$Bx:=\lim_{h\downarrow0}h^{-1}(T(h)x-x)$ on the domain $\dom(B)$ of all $x\in X$ for which this
+limit exists; in contrast with the convention $-A$ of the Introduction, we follow Zwart and write
+the generator itself. The diagonal operators $A^{-1}$ and $A_{cc}^{-1}$ above are densely defined
+on the linear span of the basis, and Theorem~\ref{thm:zwart} below only uses that the basis vectors
+belong to $\dom(B)$ with $B\varphi_k=c_k\varphi_k$. A sequence $(\varphi_k)_{k\ge 1}$ in a complex Banach space $X$ is a
 \emph{Schauder basis} if there exist continuous linear functionals $(\varphi_k^*)_{k\ge 1}$ in $X^*$
 satisfying $\varphi_j^*(\varphi_k)=\delta_{jk}$ and $x=\sum_{k=1}^\infty\varphi_k^*(x)\varphi_k$ in
 norm for every $x\in X$. By the uniform boundedness principle, the partial-sum projections are
@@ -976,38 +997,50 @@ and Hilbert-space stability theories are described in \cite{Brenner1979Rational}
 by the subdiagonal Pad\'e \emph{sequence} $r_{[n,n+k]}(tA)$ as $n\to\infty$ at fixed $k\ge 1$, the
 analytic picture changes substantially. For the first subdiagonal $k=1$ and any bounded
 $C_0$-semigroup $(e^{-tA})_{t\ge 0}$ on a Hilbert space, Gomilko and Tomilov
-\cite[Theorem~1.5]{GomilkoTomilov2024Rational} established the error estimate
+\cite[Theorem~1.5]{GomilkoTomilov2024Rational} proved that for every $s>0$ there is a constant
+$C=C(s)>0$ such that
 \[
-\|e^{-tA}x-r_{[n,n+1]}(tA)x\|\le\frac{\pi M^2t^s}{n^s}\bigl(C+4\log(2n+1)\bigr)\|A^sx\|,
+\|e^{-tA}x-r_{[n,n+1]}(tA)x\|\le\frac{\pi M^2t^s}{n^s}\bigl(C+4\log(2n+1)\bigr)\|A^sx\|
 \]
-and asked whether the logarithmic factor $\log(2n+1)$ can be omitted, as well as whether the
+for all $x\in\dom(A^s)$, $t\ge0$ and $n\in\N$ with $n\ge(s-1)/2$, and asked whether the logarithmic factor $\log(2n+1)$ can be omitted, as well as whether the
 operators $r_{[n,n+1]}(tA)$ are uniformly bounded in $n$, i.e.\ whether
 $\sup_{n\ge 1}\|r_{[n,n+1]}(tA)\|<\infty$.
 
-\emph{Numerical observations.} An exact arithmetic Routh--Hurwitz test shows that all poles of
-$r_{[n,n+k]}$ lie in the open left half-plane $\{\Re z<0\}$ for $1\le k\le4$ and $n\le40$; for
-$5\le k\le14$ the same left half-plane localisation holds for all tested $n>n_*(k)$, where the
-observed threshold values are $n_*(5),\dots,n_*(14)=0,2,6,10,16,24,33,44,58,74$. Along the third
+\emph{Location of poles.} The poles of the subdiagonal approximants are classical. Since
+$Q_{n,n+k}(z)=P^{+}_{n+k,n}(z)$ in the notation of the proof of Corollary~\ref{cor:imag}, a theorem
+of Saff and Varga \cite[Theorem~2.2]{SaffVarga1975zeros} shows that for $1\le k\le4$ and every
+$n\ge0$ all poles of $r_{[n,n+k]}$ lie in the open left half-plane $\{\Re z<0\}$; this is sharp,
+since $Q_{0,5}=P^{+}_{5,0}$ has zeros in the right half-plane. For every fixed $k\ge5$,
+\cite[Theorem~2.3]{SaffVarga1975zeros} yields a threshold $n_*(k)$ such that all poles of
+$r_{[n,n+k]}$ lie in $\{\Re z<0\}$ for $n>n_*(k)$; in what follows $n_*(k)$ denotes the smallest
+such threshold, with $n_*(k)=-1$ for $k\le4$.
+
+\emph{Numerical observations.} An exact arithmetic Routh--Hurwitz test gives the smallest
+thresholds $n_*(5),\dots,n_*(14)=0,2,6,10,16,24,33,44,58,74$. Along the third
 subdiagonal $k=3$, numerical evaluation gives
-$\sup_{y\in\R}|r_{[n,n+3]}(iy)|-1\approx1.1\cdot10^{-4},\,6.6\cdot10^{-7},\,4.2\cdot10^{-11}$ for
-$n=5,10,20$, in agreement with Theorem~\ref{thm:imag}, while numerical quadrature of the Besov
+\[
+\sup_{y\in\R}|r_{[n,n+3]}(iy)|-1\approx1.1\cdot10^{-4},\ 6.6\cdot10^{-7},\ 4.2\cdot10^{-11}\qquad
+\text{for }n=5,10,20,
+\]
+in agreement with Theorem~\ref{thm:imag}, while numerical quadrature of the Besov
 seminorm $\|r_{[n,n+k]}\|_{\Bq}$ remains near $1.25$, $1.08$, and $1.03$ for $k=1,2,3$ across the
 computed range of $n$, with no visible growth in $n$.
 
-These numerical findings motivate the following two problems.
+These findings motivate the following two problems.
 
 \begin{problem}\label{op4}
-Let $k\ge1$ be fixed, and suppose that there exists $n_*(k)\in\N$ such that all poles of
-$r_{[n,n+k]}$ lie in $\{\Re z<0\}$ for every $n>n_*(k)$. Prove that
+Let $k\ge1$ be fixed, and let $n_*(k)$ be the pole threshold defined above. Determine whether
 \[
 \sup_{n>n_*(k)}\|r_{[n,n+k]}\|_{\Bes}<\infty,\qquad
-\|f\|_{\Bes}=\|f\|_\infty+\int_0^\infty\sup_{y\in\R}|f'(x+iy)|\,dx .
+\|f\|_{\Bes}=\|f\|_\infty+\int_0^\infty\sup_{y\in\R}|f'(x+iy)|\,dx ,
 \]
+and whether, for every bounded $C_0$-semigroup $(e^{-tA})_{t\ge0}$ on a Hilbert space,
+$\sup_{n>n_*(k),\,t\ge0}\|r_{[n,n+k]}(tA)\|<\infty$.
 \end{problem}
-Via the $\Bes$-calculus on Hilbert spaces, an affirmative solution to Problem~\ref{op4} would
-immediately yield $\sup_{n>n_*(k)}\|r_{[n,n+k]}(tA)\|<\infty$ for every bounded $C_0$-semigroup on a
-Hilbert space and eliminate the logarithmic factor $\log(2n+1)$ in the error bound above; in
-particular, for $k=1$ it would answer both questions posed by Gomilko and Tomilov. Notably, the
+Via the $\Bes$-calculus on Hilbert spaces and the dilation invariance of $\|\cdot\|_\Bes$, a
+uniform bound for $\|r_{[n,n+k]}\|_{\Bes}$ would immediately yield the operator bound in
+Problem~\ref{op4} and, for $k=1$, eliminate the logarithmic factor $\log(2n+1)$ in the error bound
+above; in particular, for $k=1$ it would answer both questions posed by Gomilko and Tomilov. Notably, the
 sharp dichotomy between $k\in\{1,2\}$ and $k\ge3$ that characterises $\mathcal A$-stability of the
 iterated power scheme $r(tA/m)^m$ is not expected to persist for the single-evaluation sequence
 $(r_{[n,n+k]}(tA))_{n}$: as Theorem~\ref{thm:imag} demonstrates for $k=3$, the boundary overshoot
@@ -1024,35 +1057,49 @@ $[0,\infty)$. For $k=1$, the Banach-space results of Egert and Rozendaal
 \appendix
 \section{Formalised statements}\label{app:lean}
 
-Every declaration below resides in the namespace \lean{OperatorTheoryNotes.<Module>}; in each
-entry the module name is given first, followed by the corresponding Lean declaration names.
+Every declaration below is given by its full name with the root namespace
+\lean{OperatorTheoryNotes} omitted; the first component is the module, and inner namespaces such as
+\lean{AnalyticBesovCalculus.HilbertBesovGenerator} and \texttt{SubdiagonalPadeWronskian.SubPadeComplete}
+are written out. Some formal statements carry technical hypotheses that are automatic in the text.
+\lean{AnalyticBesovCalculus.bNorm_mul_le} assumes, besides $f,g\in\Bes$, that the function
+$\alpha\mapsto\sup_\beta|(fg)'(\alpha+i\beta)|$ is integrable on $(0,\infty)$, and
+\lean{AnalyticBesovCalculus.bNorm_dilation} assumes that $f$ and its dilate $f(t\,\cdot)$ have the
+same supremum norm, which holds on $\C_+$ because $z\mapsto tz$ maps $\C_+$ onto itself.
+\lean{AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive} concerns
+the direct diagonal instance described after Proposition~\ref{prop:bcalc}, which multiplies by
+$f(1+\lambda_k)$; it does not formalise the reduction of \eqref{bcalc} to $f(\lambda_k)$.
+\lean{SubdiagonalPadeAllOrders.third_subdiag_ratio_gt_one} takes $Q_{n,n+3}(it)\ne0$ as a
+hypothesis, which in the text is supplied by \cite[Theorem~2.2]{SaffVarga1975zeros} (not
+formalised), whereas \lean{SubdiagonalPadeAllOrders.third_subdiag_not_contractive} proves
+unconditionally that at $z=i$ either $Q_{n,n+3}(i)=0$ or $|r_{[n,n+3]}(i)|>1$.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.73\textwidth}}
 \textbf{Statement} & \textbf{Module and identifier}\\ \hline\endhead
-Prop.~\ref{prop:besovalg} & \lean{AnalyticBesovCalculus}: \lean{bNorm_mul_le}, \lean{bNorm_dilation}\\
-Prop.~\ref{prop:bcalc} & \lean{PlancherelBesovBridge}: \lean{norm_bCalculus_besovGenerator_le}, \lean{norm_besovPairing_le}; \lean{AnalyticBesovCalculus}: \lean{bCalculus_diagonal_apply_of_accretive}\\
-Lemma~\ref{lem:residue} & \lean{CogeneratorAndDiagonalPade}: \lean{padeCoeff_ratio}, \lean{hasDerivAt_padeR}, \lean{padeR_zero}, \lean{padeNum_ratio_eq}\\
-Prop.~\ref{prop:scalar} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{padeR_pow_tendsto_exp}\\
-\eqref{mult1}--\eqref{mult3} & \lean{ToeplitzBasisConstruction}: \lean{toeplitz_basis}, \lean{norm_mult_le_max}, \lean{norm_mult_le_variation}, \lean{norm_mult_alt}\\
-Rational calculus on bases & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{padeOp_mult}, \lean{inverse_mult}\\
-Lemma~\ref{lem:superlac} & \lean{SmallKreissAndSimilarity}: \lean{variation_le_of_superlacunary}\\
-Prop.~\ref{prop:sgbound} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{norm_exp_towerGen_le}, \lean{towerLam_variation_le}\\
-Theorem~\ref{thm:block} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{padeOp_towerGen_pow_eventually_ge}\\
-Corollary~\ref{cor:family} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{diagonal_pade_unbounded_all_orders_hilbert}\\
-Theorem~\ref{thm:single} (parts) & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{norm_blockSemigroup_le}, \lean{blockSemigroup_add}, \lean{blockPade_directSum_not_powerBounded}; \lean{CogeneratorAndDiagonalPade}: \lean{diagLp_not_powerBounded}\\
-Prop.~\ref{prop:nocalc} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{not_bddAbove_norm_pow_of_uniform_calculus}\\
-Section~\ref{sec:tower}, Remark~\ref{rem:geom} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier}: \lean{three_pow_phase_lock_block_lower}, \lean{three_pow_phase_lock_not_uniformly_bounded}, \lean{tower_one_doubleLog_bounds} ($0$-based indexing)\\
-Theorem~\ref{thm:wronskian} & \lean{SubdiagonalPadeWronskian}: \lean{pade_wronskian_normalized}, \lean{pade_wronskian_deriv_eval}, \lean{WtRec}\\
-Prop.~\ref{prop:defect} & \lean{SubdiagonalPadeAllOrders}: \lean{defect_dvd}\\
-Theorem~\ref{thm:imag} & \lean{SubdiagonalPadeAllOrders}: \lean{imag_axis_first_subdiag}, \lean{imag_axis_second_subdiag}, \lean{imag_axis_third_subdiag}, \lean{padeDefect_third}\\
-Corollary~\ref{cor:imag} & \lean{SubdiagonalPadeAllOrders}: \lean{first_subdiag_imag_axis_bound}, \lean{second_subdiag_imag_axis_bound}, \lean{third_subdiag_ratio_gt_one}, \lean{third_subdiag_ratio_lt_one}, \lean{third_subdiag_not_contractive}; \lean{SubdiagonalPadeWronskian}: \lean{Q03_pole_in_left_halfplane}\\
-Lemma~\ref{lem:windows} & \lean{HorocycleConditionalBasis}: \lean{nested_windows}\\
-Lemma~\ref{lem:blowup} & \lean{HorocycleConditionalBasis}: \lean{simultaneous_blowup}, \lean{zwart_conjecture_simultaneous}, \lean{family_unbounded}, \lean{tail_not_unconditional}\\
-Theorem~\ref{thm:zwart} & \lean{HorocycleConditionalBasis}: \lean{zwart_no_C0_semigroup_schauder}, \lean{zwart_no_C0_semigroup}, \lean{eigen_action_of_generator}, \lean{grunblumBound_of_schauder}, \lean{complexUnconditional_iff_signUnconditional}, \lean{zwart_conjecture}\\
-Theorem~\ref{thm:window} & \lean{HorocycleConditionalBasis}: \lean{window_criterion_iff}, \lean{window_criterion}, \lean{window_of_variation_bounded}, \lean{y_window}, \lean{window_of_hadamard}\\
+Prop.~\ref{prop:besovalg} & \lean{AnalyticBesovCalculus.bNorm_mul_le}, \lean{AnalyticBesovCalculus.bNorm_dilation}\\
+Prop.~\ref{prop:bcalc} & \lean{PlancherelBesovBridge.norm_bCalculus_besovGenerator_le}, \lean{PlancherelBesovBridge.norm_besovPairing_le}, \lean{AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive}\\
+Lemma~\ref{lem:residue} & \lean{CogeneratorAndDiagonalPade.padeCoeff_ratio}, \lean{CogeneratorAndDiagonalPade.hasDerivAt_padeR}, \lean{CogeneratorAndDiagonalPade.padeR_zero}, \lean{CogeneratorAndDiagonalPade.padeNum_ratio_eq}\\
+Prop.~\ref{prop:scalar} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.padeR_pow_tendsto_exp}\\
+\eqref{mult1}--\eqref{mult3} & \lean{ToeplitzBasisConstruction.toeplitz_basis}, \lean{ToeplitzBasisConstruction.norm_mult_le_max}, \lean{ToeplitzBasisConstruction.norm_mult_le_variation}, \lean{ToeplitzBasisConstruction.norm_mult_alt}\\
+Rational calculus on bases & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.padeOp_mult}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.inverse_mult}\\
+Lemma~\ref{lem:superlac} & \lean{SmallKreissAndSimilarity.variation_le_of_superlacunary}\\
+Prop.~\ref{prop:sgbound} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.norm_exp_towerGen_le}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.towerLam_variation_le}\\
+Theorem~\ref{thm:block} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.padeOp_towerGen_pow_eventually_ge}\\
+Corollary~\ref{cor:family} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.diagonal_pade_unbounded_all_orders_hilbert}\\
+Theorem~\ref{thm:single} (parts) & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.norm_blockSemigroup_le}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.blockSemigroup_add}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.blockPade_directSum_not_powerBounded}, \lean{CogeneratorAndDiagonalPade.diagLp_not_powerBounded}\\
+Prop.~\ref{prop:nocalc} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.not_bddAbove_norm_pow_of_uniform_calculus}\\
+Section~\ref{sec:tower}, Remark~\ref{rem:geom} & \lean{DiagonalPadeInstabilityAndHorocycleBarrier.three_pow_phase_lock_block_lower}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.three_pow_phase_lock_not_uniformly_bounded}, \lean{DiagonalPadeInstabilityAndHorocycleBarrier.tower_one_doubleLog_bounds} ($0$-based indexing)\\
+Theorem~\ref{thm:wronskian} & \lean{SubdiagonalPadeWronskian.SubPadeComplete.pade_wronskian_normalized}, \lean{SubdiagonalPadeWronskian.SubPadeComplete.pade_wronskian_deriv_eval}, \lean{SubdiagonalPadeWronskian.SubPadeComplete.WtRec}\\
+Prop.~\ref{prop:defect} & \lean{SubdiagonalPadeAllOrders.defect_dvd}\\
+Theorem~\ref{thm:imag} & \lean{SubdiagonalPadeAllOrders.imag_axis_first_subdiag}, \lean{SubdiagonalPadeAllOrders.imag_axis_second_subdiag}, \lean{SubdiagonalPadeAllOrders.imag_axis_third_subdiag}, \lean{SubdiagonalPadeAllOrders.padeDefect_third}\\
+Corollary~\ref{cor:imag} & \lean{SubdiagonalPadeAllOrders.first_subdiag_imag_axis_bound}, \lean{SubdiagonalPadeAllOrders.second_subdiag_imag_axis_bound}, \lean{SubdiagonalPadeAllOrders.third_subdiag_ratio_gt_one}, \lean{SubdiagonalPadeAllOrders.third_subdiag_ratio_lt_one}, \lean{SubdiagonalPadeAllOrders.third_subdiag_not_contractive}, \lean{SubdiagonalPadeWronskian.Q03_pole_in_left_halfplane}\\
+Lemma~\ref{lem:windows} & \lean{HorocycleConditionalBasis.nested_windows}\\
+Lemma~\ref{lem:blowup} & \lean{HorocycleConditionalBasis.simultaneous_blowup}, \lean{HorocycleConditionalBasis.zwart_conjecture_simultaneous}, \lean{HorocycleConditionalBasis.family_unbounded}, \lean{HorocycleConditionalBasis.tail_not_unconditional}\\
+Theorem~\ref{thm:zwart} & \lean{HorocycleConditionalBasis.zwart_no_C0_semigroup_schauder}, \lean{HorocycleConditionalBasis.zwart_no_C0_semigroup}, \lean{HorocycleConditionalBasis.eigen_action_of_generator}, \lean{HorocycleConditionalBasis.grunblumBound_of_schauder}, \lean{HorocycleConditionalBasis.complexUnconditional_iff_signUnconditional}, \lean{HorocycleConditionalBasis.zwart_conjecture}\\
+Theorem~\ref{thm:window} & \lean{HorocycleConditionalBasis.window_criterion_iff}, \lean{HorocycleConditionalBasis.window_criterion}, \lean{HorocycleConditionalBasis.window_of_variation_bounded}, \lean{HorocycleConditionalBasis.y_window}, \lean{HorocycleConditionalBasis.window_of_hadamard}\\
 \end{longtable}
 
-Not formalised: the identification of the generator of the infinite Hilbert direct sum with
+Not formalised: the theorems of Ehle and of Saff and Varga on the zeros of Pad\'e denominators
+used in Corollaries~\ref{cor:family} and~\ref{cor:imag} and in Section~\ref{sec:open}; the identification of the generator of the infinite Hilbert direct sum with
 $-A=\bigoplus_i G_i$ and of $r_{[p,p]}(hA)$ with $\bigoplus_i r_{[p,p]}(-hG_i)$ in
 Theorem~\ref{thm:single}; the general Banach-algebra homomorphism property of the $\Bes$-calculus on
 Hilbert spaces; the Pad\'e remainder constant invoked in the paper proof of the third identity of

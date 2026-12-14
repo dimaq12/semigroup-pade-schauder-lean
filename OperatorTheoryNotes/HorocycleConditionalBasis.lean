@@ -55,9 +55,14 @@ open Finset Complex
 
 namespace OperatorTheoryNotes.HorocycleConditionalBasis
 
-/-! ### The Lorist–Meyries–Veraar / Zwart sequence (0-indexed: `y 0 = 1`) -/
+/-! ### Zwart's sequence (0-indexed: `y 0 = 1`)
 
-/-- `y 0 = 1`, `y (n+1) = y n ^ 2 + 1` (Zwart's `y_{n+1}`). -/
+Zwart (arXiv:2611.25759) starts the recursion `y_{k+1} = y_k² + 1` at `y_1 = 1`; Lorist,
+Meyries and Veraar (arXiv:2608.06272v3) start it at `y_1 = 2`.  With `y 0 = 1` the sequence
+below is Zwart's sequence shifted by one (`y n = y_{n+1}^{Zwart}`) and agrees with the LMV
+sequence for `n ≥ 1` (`y n = y_n^{LMV}`). -/
+
+/-- `y 0 = 1`, `y (n+1) = y n ^ 2 + 1` (Zwart's `y_{n+1}`; for `n ≥ 1` the LMV `y_n`). -/
 noncomputable def y : ℕ → ℝ
   | 0 => 1
   | n + 1 => y n ^ 2 + 1

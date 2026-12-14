@@ -492,19 +492,6 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms OperatorTheoryNotes.RenewalRatesAndGraphProjections.vitaliRep_mem
 #print axioms OperatorTheoryNotes.RenewalRatesAndGraphProjections.vitaliSet
 
--- SectorialRationalAtlas (11 declarations)
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.Awedge_nested
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.E_positive_monomial_nonneg
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.critical_not_summable
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.critical_tail_not_summable
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.dissipative_summable
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.dissipative_tendsto_zero
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.dissipative_tsum
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.logfree_tail_summable
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.pade_k3_witness_neg
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.sectorial_arctan_lt
-#print axioms OperatorTheoryNotes.SectorialRationalAtlas.sectorial_arctan_mem
-
 -- SmallKreissAndSimilarity (70 declarations)
 #print axioms OperatorTheoryNotes.SmallKreissAndSimilarity.abel_excess_tendsto_zero
 #print axioms OperatorTheoryNotes.SmallKreissAndSimilarity.blockOp

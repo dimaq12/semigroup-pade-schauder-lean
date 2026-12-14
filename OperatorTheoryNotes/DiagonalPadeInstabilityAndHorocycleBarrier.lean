@@ -44,6 +44,11 @@ Machine-checked (pure Mathlib on top of `ToeplitzBasisConstruction`, `Cogenerato
   semigroup bound, in contrast with the tower blocks;
 * `tower_one_doubleLog_bounds`: `2^{2^k} ≤ y_k` and `y_k + 1 ≤ 2^{2^{k+1}}`.
 
+Convention: as in `CogeneratorAndDiagonalPade`, `r_{[p,p]}(z) = P_{p,p}(z)/P_{p,p}(-z)` is the
+diagonal Padé approximant of `e^{z}` and semigroups are written `e^{tA}`; in the `e^{-z}`,
+`e^{-tA}` convention one replaces `z` by `-z` and `A` by `-A` throughout (the poles then lie in
+the open left half-plane).
+
 Paper level, not formalized here:
 
 * the unbounded generator `A = ⊕ G_i` (closedness, the identity `e^{tA} = ⊕ e^{tG_i}` as a
@@ -80,7 +85,8 @@ open OperatorTheoryNotes.SmallKreissAndSimilarity (multD_mul mult_pow mult_congr
 section Scalar
 
 /-- **Scalar engine.** For every order `p ≥ 1` and every `μ ∈ ℂ`,
-`R_p(πμ/(2p(p+1)m))^m → e^{πμ}` as `m → ∞`, where `R_p(w) = (-1)^p r_{[p,p]}(1/w)`.
+`R_p(πμ/(2p(p+1)m))^m → e^{πμ}` as `m → ∞`, where `R_p(w) = (-1)^p r_{[p,p]}(1/w)` and
+`r_{[p,p]}` approximates `e^{z}` (for the `e^{-z}` approximant: `R_p(w) = (-1)^p r(-1/w)`).
 The scaling constant is the residue `2p(p+1)` of `hasDerivAt_padeR`; for `p = 1` it is the
 factor `4m/π` used by Lorist, Meyries and Veraar for the Crank–Nicolson scheme. -/
 theorem padeR_pow_tendsto_exp (p : ℕ) (hp : 1 ≤ p) (μ : ℂ) :
