@@ -20,7 +20,7 @@
     "Lean 4",
     "Mathlib"
   ],
-  "description": "Paper and Lean 4 formalisation. Diagonal Padé schemes of all orders are shown to be unbounded on families of finite-dimensional generators of bounded semigroups; the Padé-Wronskian identity is established for all orders; and the two diagonal operators associated with conditional Schauder bases are shown not to generate C0-semigroups. The block families are formalised in Lean (13 modules); the passage to a single direct-sum generator is proved on paper. The Lean 4 sources build with Mathlib v4.36.0; an axiom audit (AxiomAudit.lean) checks that every audited declaration depends at most on the standard axioms propext, Classical.choice and Quot.sound, with no sorry and no native_decide.",
+  "description": "Paper and Lean 4 formalisation. Diagonal Padé schemes of all orders are shown to be unbounded on families of finite-dimensional generators of bounded semigroups; the Padé-Wronskian identity is established for all orders; and the two diagonal operators associated with conditional Schauder bases are shown not to generate C0-semigroups. The block families are formalised in Lean (11 modules); the passage to a single direct-sum generator is proved on paper. The Lean 4 sources build with Mathlib v4.36.0; an axiom audit (AxiomAudit.lean) checks that every audited declaration depends at most on the standard axioms propext, Classical.choice and Quot.sound, with no sorry and no native_decide.",
   "related_identifiers": [
     {
       "identifier": "https://github.com/dimaq12/semigroup-pade-schauder-lean",

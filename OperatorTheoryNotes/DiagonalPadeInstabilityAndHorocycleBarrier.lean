@@ -2,7 +2,6 @@ import Mathlib
 import OperatorTheoryNotes.ToeplitzBasisConstruction
 import OperatorTheoryNotes.CogeneratorAndDiagonalPade
 import OperatorTheoryNotes.SmallKreissAndSimilarity
-import OperatorTheoryNotes.ArnoldLeMerdyAndRenewalClosure
 
 /-!
 # Instability of diagonal Padé schemes on Hilbert space block families
@@ -15,7 +14,7 @@ argument over to every diagonal Padé scheme `r_{[p,p]}`, `p ≥ 1`. The constan
 residue `2p(p+1)` of `(-1)^p r_{[p,p]}` at infinity (`hasDerivAt_padeR`).
 
 Machine-checked (pure Mathlib on top of `ToeplitzBasisConstruction`, `CogeneratorAndDiagonalPade`,
-`SmallKreissAndSimilarity`, `ArnoldLeMerdyAndRenewalClosure`):
+`SmallKreissAndSimilarity`):
 
 * `padeR_pow_tendsto_exp`: `R_p(πμ/(2p(p+1)m))^m → e^{πμ}` for every `p ≥ 1` and `μ ∈ ℂ`;
 * rational calculus on the Toeplitz basis (`padeNumOp`, `padeOp`, `padeOp_mult`,
@@ -36,7 +35,7 @@ Machine-checked (pure Mathlib on top of `ToeplitzBasisConstruction`, `Cogenerato
   bounded, *assuming* that they are uniformly bounded;
 * `not_bddAbove_norm_pow_of_uniform_calculus`: no normed algebra carrying ring homomorphisms
   `Φ_i` with `‖Φ_i x‖ ≤ C‖x‖` and `Φ_i v = r_{[p,p]}(hG_i)` has `sup_m ‖v^m‖ < ∞`. This is the
-  mechanism of `ArnoldLeMerdyAndRenewalClosure.norm_pow_map_le`;
+  Arnold–Le Merdy mechanism `‖Φ(v)^m‖ = ‖Φ(v^m)‖ ≤ C‖v^m‖`;
 * geometric frequencies (`geomGen`, `three_pow_phase_lock_block_lower`,
   `three_pow_phase_lock_not_uniformly_bounded`): with `y_k = 3^k`, the phase locking
   `e^{-i(π/2)3^j} = -i(-1)^j` gives `‖e^{t_n A_n^{geo}}‖ ≥ n^α/4` at `t_n = (π/2)3^{4n+2}`,
@@ -562,7 +561,7 @@ theorem blockPade_directSum_not_powerBounded (p : ℕ) (hp : 1 ≤ p) {α : ℝ}
 /-- **No uniformly bounded functional calculus captures the Padé powers.** Let `𝒜` be a normed
 ring containing an element `v`, and let `Φ_i : 𝒜 → L(ℂ^{2(i.1+1)})` be ring homomorphisms with
 `‖Φ_i x‖ ≤ C ‖x‖` for all `i` and `Φ_i v = r_{[p,p]}(hG_i)`. Then `sup_m ‖v^m‖ = ∞`. This is the
-mechanism of `norm_pow_map_le` (Arnold–Le Merdy), applied to the families above. -/
+Arnold–Le Merdy mechanism `‖Φ(v)^m‖ = ‖Φ(v^m)‖ ≤ C‖v^m‖`, applied to the families above. -/
 theorem not_bddAbove_norm_pow_of_uniform_calculus (p : ℕ) (hp : 1 ≤ p) {α : ℝ} (h0 : 0 < α)
     (h1 : α < 1) {h : ℝ} (hh : 0 < h) {𝒜 : Type*} [NormedRing 𝒜] (v : 𝒜)
     (Φ : ∀ i : ℕ × ℕ, 𝒜 →+* (EuclideanSpace ℂ (Fin (i.1 + 1) ⊕ Fin (i.1 + 1)) →L[ℂ]
@@ -574,7 +573,7 @@ theorem not_bddAbove_norm_pow_of_uniform_calculus (p : ℕ) (hp : 1 ≤ p) {α :
   have hBm : ∀ m, ‖v ^ m‖ ≤ B := fun m => hB ⟨m, rfl⟩
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hBm 0)
   obtain ⟨i, hi⟩ := (diagonal_pade_unbounded_all_orders_hilbert p hp h0 h1 hh).2 (|C| * B)
-  have h2 := OperatorTheoryNotes.ArnoldLeMerdyAndRenewalClosure.norm_pow_map_le (Φ i) (hΦ i) v i.2
+  have h2 : ‖Φ i v ^ i.2‖ ≤ C * ‖v ^ i.2‖ := by rw [← map_pow]; exact hΦ i _
   rw [hv] at h2
   have h3 : C * ‖v ^ i.2‖ ≤ |C| * B :=
     (mul_le_mul_of_nonneg_right (le_abs_self C) (norm_nonneg _)).trans

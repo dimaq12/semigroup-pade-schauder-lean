@@ -32,10 +32,11 @@ spaces.
 | Zwart's question | `HorocycleConditionalBasis.zwart_no_C0_semigroup_schauder` |
 | window variation criterion | `HorocycleConditionalBasis.window_criterion_iff` |
 | $\mathcal B$-calculus bound | `PlancherelBesovBridge.norm_bCalculus_besovGenerator_le` |
-| $\mathcal B$-calculus of a diagonal accretive operator acts by $f(1 + \lambda_k)$ | `AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive` |
-| $\mathcal B$-calculus maps $(z+\lambda)^{-1}$ to the resolvent ($\operatorname{{Re}}\lambda > 0$, contraction semigroups) | `BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_inv_add` |
+| on $\ell^2$, diagonal symbols $\lambda_k$ with $\operatorname{Re}\lambda_k \ge 0$ instantiate the abstract Riesz-form wrapper `HilbertBesovGenerator` (constant $1$, sup-norm bound only), whose operator is multiplication by $f(1 + \lambda_k)$ for $f$ bounded on $\mathbb C_+$; this is not the integral calculus `PlancherelBesovBridge.besovGenerator` | `AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive` |
+| the Besov class is closed under products and dilations; $\|fg\|_{\mathcal B} \le \|f\|_{\mathcal B}\|g\|_{\mathcal B}$, $\|f(t\,\cdot)\|_{\mathcal B} = \|f\|_{\mathcal B}$ | `AnalyticBesovCalculus.bNorm_mul_le` |
+| $\mathcal B$-calculus maps $(z+\lambda)^{-1}$ to the resolvent ($\operatorname{Re}\lambda > 0$, contraction semigroups) | `BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_inv_add` |
 | same for $c_0 + \sum_j c_j (z+\lambda_j)^{-1}$ | `BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_simpleRational` |
-| one bounded $C_0$-semigroup on an $\ell^2$ direct sum on which $r_{[p,p]}$ with step $p(p+1)$ is not power bounded, for every $p \ge 1$ | `BesovRationalReproducingAndInfinitePade.single_hilbert_semigroup_diagonal_pade_unbounded_all_orders` |
+| block-diagonal $\ell^2$-direct sum $C_0$-semigroup $\bigoplus_i e^{tG_i}$ (uniformly bounded) and blockwise Padé operators $\bigoplus_i r_{[p,p]}(p(p+1) G_i)$ that fail power-boundedness for every $p \ge 1$ (the unbounded calculus $r_{[p,p]}(hA)$ is paper-level) | `BesovRationalReproducingAndInfinitePade.single_hilbert_semigroup_diagonal_pade_unbounded_all_orders` |
 
 All names are in the namespace `OperatorTheoryNotes`; the first component is the module, followed
 by the inner namespace where there is one. The appendix of the paper states precisely which steps
@@ -64,14 +65,14 @@ The axiom audit prints the axioms of every public theorem and definition of the 
 lake env lean AxiomAudit.lean
 ```
 
-All 896 entries depend at most on the standard axioms `propext`, `Classical.choice` and
+All 799 entries depend at most on the standard axioms `propext`, `Classical.choice` and
 `Quot.sound`; there is no `sorry` and no use of `native_decide` (`Lean.ofReduceBool`).
 
 ## Contents
 
 | Path | Description |
 |---|---|
-| `OperatorTheoryNotes/` | Lean 4 library, 13 modules (namespace `OperatorTheoryNotes`) |
+| `OperatorTheoryNotes/` | Lean 4 library, 11 modules (namespace `OperatorTheoryNotes`) |
 | `OperatorTheoryNotes.lean` | root file importing all modules |
 | `AxiomAudit.lean` | `#print axioms` for every public declaration |
 | `paper/semigroup_pade_schauder.tex`, `.pdf` | the paper (with `refs_34.bib`, `extra_refs_34.bib`) |

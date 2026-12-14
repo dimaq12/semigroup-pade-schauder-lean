@@ -5,6 +5,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.Calculus.FDeriv.Measurable
+import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -18,8 +20,13 @@ Y. Tomilov (arXiv:1810.11799; Math. Ann. 379 (2021), 23–93; equations (1.5) an
 version) and A. Gomilko and Y. Tomilov (J. Funct. Anal. 287(1) (2024) 110426, arXiv:2403.14411, §3.1), the quantities `supNorm`,
 `colSup`, `b0Seminorm` and `bNorm = supNorm + b0Seminorm`, and prove
 
-* submultiplicativity `bNorm (f g) ≤ bNorm f · bNorm g` and its ingredients;
-* dilation invariance `bNorm (f ∘ (t •)) = bNorm f` for `t > 0`;
+* closure of the class `MemBesov` under products (`MemBesov.mul`) and dilations
+  (`MemBesov.dilation`); the integrability of the column supremum of a product is derived, via
+  the measurability lemma `aestronglyMeasurable_colSup_Ioi`, and is not assumed;
+* submultiplicativity `bNorm (f g) ≤ bNorm f · bNorm g` for `MemBesov f`, `MemBesov g`
+  (`bNorm_mul_le`) and its ingredients;
+* dilation invariance `supNorm (f ∘ (t •)) = supNorm f` (`supNorm_dilation`, for every `f`) and
+  `bNorm (f ∘ (t •)) = bNorm f` for `MemBesov f`, `t > 0` (`bNorm_dilation`);
 * non-degeneracy on constants.
 
 Operator part: the structure `HilbertBesovGenerator H` carries a reproducing sesquilinear form
@@ -96,6 +103,51 @@ theorem norm_le_supNorm {f : ℂ → ℂ} (hf : BddAbove (Set.range fun z : Cplu
     (z : Cplus) : ‖f z‖ ≤ supNorm f :=
   le_ciSup hf z
 
+/-! ## Measurability of the column supremum -/
+
+/-- On the line `Re z = α > 0` the column supremum of a function holomorphic on `ℂ₊` may be
+computed over rational ordinates (the derivative is continuous there). -/
+theorem colSup_eq_iSup_ratOrdinate {f : ℂ → ℂ} (hd : DifferentiableOn ℂ f Cplus)
+    (hb : ∀ α : ℝ, 0 < α →
+      BddAbove (Set.range fun β : ℝ => ‖deriv f ((α : ℂ) + (β : ℂ) * Complex.I)‖))
+    {α : ℝ} (hα : 0 < α) :
+    colSup f α = ⨆ q : ℚ, ‖deriv f ((α : ℂ) + ((q : ℝ) : ℂ) * Complex.I)‖ := by
+  have hbdd := hb α hα
+  have hbddQ : BddAbove (range fun q : ℚ => ‖deriv f ((α : ℂ) + ((q : ℝ) : ℂ) * Complex.I)‖) := by
+    obtain ⟨B, hB⟩ := hbdd
+    exact ⟨B, by rintro _ ⟨q, rfl⟩; exact hB ⟨(q : ℝ), rfl⟩⟩
+  apply le_antisymm
+  · refine ciSup_le fun β => ?_
+    have hcont : Continuous fun β : ℝ => ‖deriv f ((α : ℂ) + (β : ℂ) * Complex.I)‖ := by
+      have hc : ContinuousOn (deriv f) Cplus :=
+        ((hd.analyticOnNhd isOpen_Cplus).deriv).continuousOn
+      exact (hc.comp_continuous (by fun_prop) fun β => mem_Cplus_of_pos hα).norm
+    have hclosed : IsClosed {β : ℝ | ‖deriv f ((α : ℂ) + (β : ℂ) * Complex.I)‖ ≤
+        ⨆ q : ℚ, ‖deriv f ((α : ℂ) + ((q : ℝ) : ℂ) * Complex.I)‖} :=
+      isClosed_le hcont continuous_const
+    have hsub : range (Rat.cast : ℚ → ℝ) ⊆ {β : ℝ | ‖deriv f ((α : ℂ) + (β : ℂ) * Complex.I)‖ ≤
+        ⨆ q : ℚ, ‖deriv f ((α : ℂ) + ((q : ℝ) : ℂ) * Complex.I)‖} := by
+      rintro _ ⟨q, rfl⟩
+      exact le_ciSup hbddQ q
+    have hβ : β ∈ closure (range (Rat.cast : ℚ → ℝ)) := by
+      rw [Rat.denseRange_cast.closure_eq]; exact mem_univ β
+    exact hclosed.closure_subset_iff.2 hsub hβ
+  · exact ciSup_le fun q => le_ciSup hbdd (q : ℝ)
+
+/-- The column supremum of a function holomorphic on `ℂ₊` with bounded columns is a.e. strongly
+measurable on `(0, ∞)`. -/
+theorem aestronglyMeasurable_colSup_Ioi {f : ℂ → ℂ} (hd : DifferentiableOn ℂ f Cplus)
+    (hb : ∀ α : ℝ, 0 < α →
+      BddAbove (Set.range fun β : ℝ => ‖deriv f ((α : ℂ) + (β : ℂ) * Complex.I)‖)) :
+    AEStronglyMeasurable (colSup f) (volume.restrict (Ioi (0 : ℝ))) := by
+  have hm : Measurable fun α : ℝ => ⨆ q : ℚ, ‖deriv f ((α : ℂ) + ((q : ℝ) : ℂ) * Complex.I)‖ :=
+    Measurable.iSup fun q =>
+      ((measurable_deriv f).comp (by fun_prop : Measurable fun α : ℝ =>
+        (α : ℂ) + ((q : ℝ) : ℂ) * Complex.I)).norm
+  refine hm.aestronglyMeasurable.congr ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with α hα
+  exact (colSup_eq_iSup_ratOrdinate hd hb hα).symm
+
 /-! ## 1. Submultiplicativity of the sup-norm -/
 
 /-- **`supNorm` is submultiplicative** on bounded holomorphic functions:
@@ -112,29 +164,18 @@ theorem supNorm_mul_le {f g : ℂ → ℂ}
 
 /-! ## 2. Pointwise Leibniz column bound -/
 
-/-- **Leibniz column bound.** For `α > 0`,
-`colSup (f·g) α ≤ supNorm g · colSup f α + supNorm f · colSup g α`.
-This is the pointwise heart of BGT submultiplicativity: differentiate `f·g` by the product
-rule, bound the two factors by the respective sup-norms, and take the column supremum. -/
-theorem colSup_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g)
-    {α : ℝ} (hα : 0 < α) :
-    colSup (fun z => f z * g z) α ≤ supNorm g * colSup f α + supNorm f * colSup g α := by
-  have hopen := isOpen_Cplus
-  -- column sup of each factor is finite (bounded)
-  have hbf := hf.bddCol α hα
-  have hbg := hg.bddCol α hα
-  -- pointwise differentiability at every `z = α + iβ ∈ ℂ₊`
-  refine ciSup_le (fun β => ?_)
+/-- **Pointwise Leibniz bound.** For `α > 0` and `β ∈ ℝ`,
+`‖(f·g)'(α + iβ)‖ ≤ supNorm g · colSup f α + supNorm f · colSup g α`. -/
+theorem norm_deriv_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g)
+    {α : ℝ} (hα : 0 < α) (β : ℝ) :
+    ‖deriv (fun z => f z * g z) ((α : ℂ) + (β : ℂ) * Complex.I)‖
+      ≤ supNorm g * colSup f α + supNorm f * colSup g α := by
   set z : ℂ := (α : ℂ) + (β : ℂ) * Complex.I with hz
   have hzmem : z ∈ Cplus := mem_Cplus_of_pos hα
-  have hfz : DifferentiableAt ℂ f z :=
-    hf.diff.differentiableAt (hopen.mem_nhds hzmem)
-  have hgz : DifferentiableAt ℂ g z :=
-    hg.diff.differentiableAt (hopen.mem_nhds hzmem)
-  -- product rule for `deriv`
+  have hfz : DifferentiableAt ℂ f z := hf.diff.differentiableAt (isOpen_Cplus.mem_nhds hzmem)
+  have hgz : DifferentiableAt ℂ g z := hg.diff.differentiableAt (isOpen_Cplus.mem_nhds hzmem)
   have hderiv : deriv (fun z => f z * g z) z = deriv f z * g z + f z * deriv g z :=
     deriv_mul hfz hgz
-  -- triangle + submultiplicativity of the norm, then bound factors by sup-norms
   have hstep : ‖deriv (fun z => f z * g z) z‖
       ≤ ‖deriv f z‖ * supNorm g + supNorm f * ‖deriv g z‖ := by
     rw [hderiv]
@@ -143,24 +184,52 @@ theorem colSup_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g)
     gcongr
     · exact norm_le_supNorm hg.bddSup ⟨z, hzmem⟩
     · exact norm_le_supNorm hf.bddSup ⟨z, hzmem⟩
-  -- each column entry of `f`, `g` bounded by its column sup
-  have hcf : ‖deriv f z‖ ≤ colSup f α := le_ciSup hbf β
-  have hcg : ‖deriv g z‖ ≤ colSup g α := le_ciSup hbg β
+  have hcf : ‖deriv f z‖ ≤ colSup f α := le_ciSup (hf.bddCol α hα) β
+  have hcg : ‖deriv g z‖ ≤ colSup g α := le_ciSup (hg.bddCol α hα) β
   calc ‖deriv (fun z => f z * g z) z‖
       ≤ ‖deriv f z‖ * supNorm g + supNorm f * ‖deriv g z‖ := hstep
     _ ≤ colSup f α * supNorm g + supNorm f * colSup g α := by
         gcongr <;> [exact supNorm_nonneg g; exact supNorm_nonneg f]
     _ = supNorm g * colSup f α + supNorm f * colSup g α := by ring
 
+/-- **Leibniz column bound.** For `α > 0`,
+`colSup (f·g) α ≤ supNorm g · colSup f α + supNorm f · colSup g α`.
+This is the pointwise heart of BGT submultiplicativity: differentiate `f·g` by the product
+rule, bound the two factors by the respective sup-norms, and take the column supremum. -/
+theorem colSup_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g)
+    {α : ℝ} (hα : 0 < α) :
+    colSup (fun z => f z * g z) α ≤ supNorm g * colSup f α + supNorm f * colSup g α :=
+  ciSup_le (norm_deriv_mul_le hf hg hα)
+
+/-- **The analytic Besov class is closed under multiplication.** The integrability of the column
+supremum of the product is derived here (measurability from `aestronglyMeasurable_colSup_Ioi`,
+domination from `colSup_mul_le`). -/
+theorem MemBesov.mul {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g) :
+    MemBesov (fun z => f z * g z) := by
+  have hbc : ∀ α : ℝ, 0 < α → BddAbove (Set.range fun β : ℝ =>
+      ‖deriv (fun w => f w * g w) ((α : ℂ) + (β : ℂ) * Complex.I)‖) := fun α hα =>
+    ⟨_, by rintro _ ⟨β, rfl⟩; exact norm_deriv_mul_le hf hg hα β⟩
+  have hd : DifferentiableOn ℂ (fun z => f z * g z) Cplus := hf.diff.mul hg.diff
+  refine ⟨hd, ?_, hbc, ?_⟩
+  · refine ⟨supNorm f * supNorm g, ?_⟩
+    rintro _ ⟨z, rfl⟩
+    show ‖f z * g z‖ ≤ supNorm f * supNorm g
+    rw [norm_mul]
+    exact mul_le_mul (norm_le_supNorm hf.bddSup z) (norm_le_supNorm hg.bddSup z) (norm_nonneg _)
+      (supNorm_nonneg f)
+  · refine Integrable.mono' ((hf.integ.const_mul (supNorm g)).add (hg.integ.const_mul (supNorm f)))
+      (aestronglyMeasurable_colSup_Ioi hd hbc) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with α hα
+    rw [Real.norm_of_nonneg (colSup_nonneg _ _)]
+    exact colSup_mul_le hf hg hα
+
 /-! ## 3. Integrated `B₀`-submultiplicativity -/
 
 /-- **BGT `B₀`-seminorm submultiplicativity.**
 `b0Seminorm (f·g) ≤ supNorm g · b0Seminorm f + supNorm f · b0Seminorm g`.
-Integrates `colSup_mul_le` over `(0,∞)`. The integrability of `colSup (f·g)` (the product's
-column-sup; its measurability is standard but technically heavy) is taken as an explicit
-hypothesis `hfg`. -/
-theorem b0Seminorm_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g)
-    (hfg : IntegrableOn (colSup (fun z => f z * g z)) (Set.Ioi 0)) :
+Integrates `colSup_mul_le` over `(0,∞)`; the integrability of `colSup (f·g)` comes from
+`MemBesov.mul`. -/
+theorem b0Seminorm_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g) :
     b0Seminorm (fun z => f z * g z)
       ≤ supNorm g * b0Seminorm f + supNorm f * b0Seminorm g := by
   -- the dominating integrand
@@ -169,7 +238,7 @@ theorem b0Seminorm_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g
     (hf.integ.const_mul (supNorm g)).add (hg.integ.const_mul (supNorm f))
   -- monotonicity of the (set) integral, using the pointwise bound on `Ioi 0`
   have hmono : b0Seminorm (fun z => f z * g z) ≤ ∫ α in Set.Ioi 0, F α := by
-    refine setIntegral_mono_on hfg hintF measurableSet_Ioi ?_
+    refine setIntegral_mono_on (hf.mul hg).integ hintF measurableSet_Ioi ?_
     intro α hα
     exact colSup_mul_le hf hg (by simpa using hα)
   -- evaluate the dominating integral by linearity
@@ -199,10 +268,9 @@ theorem bNorm_mul_le_of {f g : ℂ → ℂ}
 
 /-- **Besov Banach-algebra estimate** `‖f·g‖_B ≤ ‖f‖_B · ‖g‖_B`.
 This is the submultiplicativity making `(BesovB, ‖·‖_B)` a normed algebra. -/
-theorem bNorm_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g)
-    (hfg : IntegrableOn (colSup (fun z => f z * g z)) (Set.Ioi 0)) :
+theorem bNorm_mul_le {f g : ℂ → ℂ} (hf : MemBesov f) (hg : MemBesov g) :
     bNorm (fun z => f z * g z) ≤ bNorm f * bNorm g :=
-  bNorm_mul_le_of (supNorm_mul_le hf.bddSup hg.bddSup) (b0Seminorm_mul_le hf hg hfg)
+  bNorm_mul_le_of (supNorm_mul_le hf.bddSup hg.bddSup) (b0Seminorm_mul_le hf hg)
 
 /-! ## 5. Non-vacuous instance: constant functions -/
 
@@ -241,6 +309,44 @@ theorem MemBesov_const (c : ℂ) : MemBesov (fun _ => c) where
 
 /-! ## 6. Dilation invariance -/
 
+theorem mul_mem_Cplus {t : ℝ} (ht : 0 < t) {z : ℂ} (hz : z ∈ Cplus) : (t : ℂ) * z ∈ Cplus := by
+  show 0 < ((t : ℂ) * z).re
+  rw [Complex.re_ofReal_mul]
+  exact mul_pos ht hz
+
+/-- The dilation `z ↦ t z` (`t > 0`) as a bijection of `ℂ₊` onto itself. -/
+noncomputable def cplusDilation {t : ℝ} (ht : 0 < t) : Cplus ≃ Cplus where
+  toFun z := ⟨(t : ℂ) * z, mul_mem_Cplus ht z.2⟩
+  invFun z := ⟨((t⁻¹ : ℝ) : ℂ) * z, mul_mem_Cplus (inv_pos.mpr ht) z.2⟩
+  left_inv z := by
+    have h : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
+    apply Subtype.ext
+    simp only [Complex.ofReal_inv]
+    rw [← mul_assoc, inv_mul_cancel₀ h, one_mul]
+  right_inv z := by
+    have h : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
+    apply Subtype.ext
+    simp only [Complex.ofReal_inv]
+    rw [← mul_assoc, mul_inv_cancel₀ h, one_mul]
+
+/-- **Dilation invariance of the sup-norm**: `supNorm (fun z => f (t z)) = supNorm f` for every
+`f` and `t > 0`, because `z ↦ t z` maps `ℂ₊` bijectively onto itself. -/
+theorem supNorm_dilation (f : ℂ → ℂ) {t : ℝ} (ht : 0 < t) :
+    supNorm (fun z => f ((t : ℂ) * z)) = supNorm f :=
+  (cplusDilation ht).iSup_comp (g := fun w : Cplus => ‖f w‖)
+
+/-- Chain rule for a dilation: `(f ∘ (t •))'(z) = t · f'(t z)` for `z ∈ ℂ₊`. -/
+theorem deriv_dilation {f : ℂ → ℂ} (hf : MemBesov f) {t : ℝ} (ht : 0 < t) {z : ℂ}
+    (hz : z ∈ Cplus) :
+    deriv (fun w => f ((t : ℂ) * w)) z = (t : ℂ) * deriv f ((t : ℂ) * z) := by
+  have hfd : DifferentiableAt ℂ f ((t : ℂ) * z) :=
+    hf.diff.differentiableAt (isOpen_Cplus.mem_nhds (mul_mem_Cplus ht hz))
+  have h1 : HasDerivAt (fun z : ℂ => (t : ℂ) * z) (t : ℂ) z := by
+    simpa using (hasDerivAt_id z).const_mul (t : ℂ)
+  have h2 : HasDerivAt (fun w => f ((t : ℂ) * w)) (deriv f ((t : ℂ) * z) * (t : ℂ)) z :=
+    (hfd.hasDerivAt).comp z h1
+  rw [h2.deriv, mul_comm]
+
 /-- Column sup transforms covariantly under dilation `f_t(z) = f(t z)`, `t > 0`:
 `colSup (fun z => f (t•z)) α = t · colSup f (t·α)`. -/
 theorem colSup_dilation {f : ℂ → ℂ} (hf : MemBesov f) {t : ℝ} (ht : 0 < t) {α : ℝ}
@@ -261,22 +367,8 @@ theorem colSup_dilation {f : ℂ → ℂ} (hf : MemBesov f) {t : ℝ} (ht : 0 < 
   -- chain rule: deriv (f ∘ (t•)) z = t · deriv f (t z)
   have hderiv : ∀ β : ℝ,
       deriv (fun z => f ((t : ℂ) * z)) ((α : ℂ) + (β : ℂ) * Complex.I)
-        = (t : ℂ) * deriv f ((t : ℂ) * ((α : ℂ) + (β : ℂ) * Complex.I)) := by
-    intro β
-    set z : ℂ := (α : ℂ) + (β : ℂ) * Complex.I with hz
-    have hzmem : z ∈ Cplus := mem_Cplus_of_pos hα
-    have htz : ((t : ℂ) * z) ∈ Cplus := by
-      simp only [Cplus, Set.mem_setOf_eq, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        zero_mul, sub_zero]
-      have hzre : 0 < z.re := hzmem
-      exact mul_pos ht hzre
-    have hfd : DifferentiableAt ℂ f ((t : ℂ) * z) :=
-      hf.diff.differentiableAt (isOpen_Cplus.mem_nhds htz)
-    have h1 : HasDerivAt (fun z : ℂ => (t : ℂ) * z) (t : ℂ) z := by
-      simpa using (hasDerivAt_id z).const_mul (t : ℂ)
-    have h2 : HasDerivAt (fun z => f ((t : ℂ) * z)) (deriv f ((t : ℂ) * z) * (t : ℂ)) z :=
-      (hfd.hasDerivAt).comp z h1
-    rw [h2.deriv, mul_comm]
+        = (t : ℂ) * deriv f ((t : ℂ) * ((α : ℂ) + (β : ℂ) * Complex.I)) := fun β =>
+    deriv_dilation hf ht (mem_Cplus_of_pos hα)
   calc colSup (fun z => f ((t : ℂ) * z)) α
       = ⨆ β : ℝ, ‖(t : ℂ) * deriv f ((t : ℂ) * ((α : ℂ) + (β : ℂ) * Complex.I))‖ := by
         simp only [colSup, hderiv]
@@ -308,13 +400,38 @@ theorem b0Seminorm_dilation {f : ℂ → ℂ} (hf : MemBesov f) {t : ℝ} (ht : 
     _ = b0Seminorm f := by
         rw [smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul, b0Seminorm]
 
-/-- **Dilation neutrality of the full Besov norm.** Requires that `f` and its dilate share the
-same sup-norm (true on `ℂ₊`, since `z ↦ t z` maps `ℂ₊` onto itself for `t>0`); this sup-norm
-equality is supplied as `hsup`. -/
-theorem bNorm_dilation {f : ℂ → ℂ} (hf : MemBesov f) {t : ℝ} (ht : 0 < t)
-    (hsup : supNorm (fun z => f ((t : ℂ) * z)) = supNorm f) :
+/-- **The analytic Besov class is invariant under dilations** `z ↦ t z`, `t > 0`. -/
+theorem MemBesov.dilation {f : ℂ → ℂ} (hf : MemBesov f) {t : ℝ} (ht : 0 < t) :
+    MemBesov (fun z => f ((t : ℂ) * z)) := by
+  have hd : DifferentiableOn ℂ (fun z => f ((t : ℂ) * z)) Cplus :=
+    hf.diff.comp (by fun_prop : DifferentiableOn ℂ (fun z : ℂ => (t : ℂ) * z) Cplus)
+      (fun z hz => mul_mem_Cplus ht hz)
+  have hpt : ∀ α : ℝ, 0 < α → ∀ β : ℝ,
+      ‖deriv (fun z => f ((t : ℂ) * z)) ((α : ℂ) + (β : ℂ) * Complex.I)‖
+        ≤ t * colSup f (t * α) := by
+    intro α hα β
+    rw [deriv_dilation hf ht (mem_Cplus_of_pos hα), norm_mul, Complex.norm_real,
+      Real.norm_of_nonneg ht.le]
+    have heq : (t : ℂ) * ((α : ℂ) + (β : ℂ) * Complex.I)
+        = ((t * α : ℝ) : ℂ) + ((t * β : ℝ) : ℂ) * Complex.I := by push_cast; ring
+    rw [heq]
+    exact mul_le_mul_of_nonneg_left (le_ciSup (hf.bddCol (t * α) (mul_pos ht hα)) (t * β)) ht.le
+  refine ⟨hd, ?_, fun α hα => ⟨_, by rintro _ ⟨β, rfl⟩; exact hpt α hα β⟩, ?_⟩
+  · obtain ⟨A, hA⟩ := hf.bddSup
+    refine ⟨A, ?_⟩
+    rintro _ ⟨z, rfl⟩
+    exact hA ⟨cplusDilation ht z, rfl⟩
+  · have h1 : IntegrableOn (fun α => colSup f (t * α)) (Set.Ioi 0) :=
+      (integrableOn_Ioi_comp_mul_left_iff (colSup f) 0 ht).2 (by simpa using hf.integ)
+    have h2 : IntegrableOn (fun α => t * colSup f (t * α)) (Set.Ioi 0) := h1.const_mul t
+    refine h2.congr_fun (fun α hα => ?_) measurableSet_Ioi
+    exact (colSup_dilation hf ht (mem_Ioi.mp hα)).symm
+
+/-- **Dilation neutrality of the full Besov norm**: `bNorm (fun z => f (t z)) = bNorm f` for
+`MemBesov f` and `t > 0`. -/
+theorem bNorm_dilation {f : ℂ → ℂ} (hf : MemBesov f) {t : ℝ} (ht : 0 < t) :
     bNorm (fun z => f ((t : ℂ) * z)) = bNorm f := by
-  rw [bNorm, bNorm, hsup, b0Seminorm_dilation hf ht]
+  rw [bNorm, bNorm, supNorm_dilation f ht, b0Seminorm_dilation hf ht]
 
 /-!
 ## 7. The operator `B`-calculus on a Hilbert space 
@@ -391,11 +508,10 @@ neutrality `bNorm_dilation`, the operator norm of the dilated symbols `z ↦ r n
 uniformly in both `n` and `t > 0` by `C_A · B_max`, with **no** `log(2n+1)` factor. -/
 theorem norm_bCalculus_dilation_uniform {r : ℕ → (ℂ → ℂ)} {Bmax : ℝ}
     (hmem : ∀ n, MemBesov (r n)) (hr : ∀ n, bNorm (r n) ≤ Bmax)
-    {t : ℝ} (ht : 0 < t)
-    (hsup : ∀ n, supNorm (fun z => r n ((t : ℂ) * z)) = supNorm (r n)) (n : ℕ) :
+    {t : ℝ} (ht : 0 < t) (n : ℕ) :
     ‖bCalculus A (fun z => r n ((t : ℂ) * z))‖ ≤ A.C_A * Bmax := by
   refine (norm_bCalculus_le A _).trans ?_
-  rw [bNorm_dilation (hmem n) ht (hsup n)]
+  rw [bNorm_dilation (hmem n) ht]
   exact mul_le_mul_of_nonneg_left (hr n) A.C_A_nonneg
 
 end HilbertBesovGenerator

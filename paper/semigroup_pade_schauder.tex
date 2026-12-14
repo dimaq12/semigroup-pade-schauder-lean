@@ -80,7 +80,11 @@ $\dom(A)$, and set $M:=\sup_{t\ge0}\|e^{-tA}\|<\infty$. By $\Lin(X)$ we denote t
 all bounded linear operators on $X$. In contrast, Lorist, Meyries, and Veraar
 \cite{LoristMeyriesVeraar2026Inverse} write their semigroups in the form $(e^{tA})_{t\ge0}$;
 whenever we quote or adapt their constructions we denote their generator by $G$, so that the two
-conventions are related by $G=-A$.
+conventions are related by $G=-A$. Inner products $\langle\cdot,\cdot\rangle$ on Hilbert spaces are
+linear in the first argument and conjugate-linear in the second. Mathlib, on which our Lean
+formalisation is built, uses the opposite convention: its inner product $\langle x,y\rangle_{\mathbb C}$ is
+conjugate-linear in $x$ and linear in $y$, so that $\langle x,y\rangle$ of the text corresponds to
+the Mathlib inner product of $y$ and $x$.
 
 Given integers $m,n\ge 0$, the $(m,n)$ Pad\'e approximant to the exponential $e^{-z}$ is the unique
 rational function $r_{[m,n]}=P_{m,n}/Q_{m,n}$, with $\deg P_{m,n}=m$, $\deg Q_{m,n}=n$, and
@@ -240,8 +244,8 @@ under positive dilations. For completeness---and because these two elementary pr
 our formalisation---we record the short proof.
 
 \begin{prop}\label{prop:besovalg}
-For all $f,g\in\Bes$ one has $\|fg\|_\Bes\le\|f\|_\Bes\|g\|_\Bes$, and $\|f(t\,\cdot)\|_\Bes=\|f\|_\Bes$
-for every $t>0$.
+For all $f,g\in\Bes$ and $t>0$ the functions $fg$ and $f(t\,\cdot)$ belong to $\Bes$, and
+$\|fg\|_\Bes\le\|f\|_\Bes\|g\|_\Bes$, $\|f(t\,\cdot)\|_\Bes=\|f\|_\Bes$.
 \end{prop}
 \begin{proof}
 We clearly have $\|fg\|_\infty\le\|f\|_\infty\|g\|_\infty$. Moreover, by the Leibniz rule,
@@ -249,9 +253,11 @@ We clearly have $\|fg\|_\infty\le\|f\|_\infty\|g\|_\infty$. Moreover, by the Lei
 \sup_{\beta\in\R}|(fg)'(\alpha+i\beta)|\le\|f\|_\infty\sup_{\beta\in\R}|g'(\alpha+i\beta)|
 +\|g\|_\infty\sup_{\beta\in\R}|f'(\alpha+i\beta)|
 \]
-for every $\alpha>0$; integrating with respect to $\alpha$ gives
+for every $\alpha>0$. The left-hand side is a measurable function of $\alpha$, since by continuity
+of $(fg)'$ the supremum may be taken over rational $\beta$; integrating with respect to $\alpha$ gives
 $\|fg\|_{\Bq}\le\|f\|_\infty\|g\|_\Bq+\|g\|_\infty\|f\|_\Bq$, from which the submultiplicativity of
-$\|\cdot\|_\Bes$ follows. For the dilation invariance, note that
+$\|\cdot\|_\Bes$ follows, together with $fg\in\Bes$. For the dilation invariance, note that
+$\|f(t\,\cdot)\|_\infty=\|f\|_\infty$ because $z\mapsto tz$ maps $\C_+$ bijectively onto itself, and that
 $\sup_{\beta\in\R}|t f'(t\alpha+it\beta)|=t\sup_{\beta\in\R}|f'(t\alpha+i\beta)|$, and the change of
 variables $\alpha\mapsto t\alpha$ in the integral removes the prefactor $t$.
 \end{proof}
@@ -312,11 +318,17 @@ The map $f\mapsto f(A)$ is linear on $\Bes$, which is also formalised. Hence
 $r(A)=r(\infty)I+\sum_ja_j(\lambda_j+A)^{-1}$ for every rational function
 $r(z)=r(\infty)+\sum_ja_j(z+\lambda_j)^{-1}$ whose poles $-\lambda_j$ are simple and lie in the open
 left half-plane. By \cite[Theorem~2.2]{SaffVarga1975zeros} (see Section~\ref{sec:open}), the poles of
-the subdiagonal approximants $r_{[n,n+k]}$ with $1\le k\le4$ lie in $\{\Re z<0\}$; whenever they are
-also simple, the formula identifies $r_{[n,n+k]}(tA)$, $t>0$, defined through \eqref{bcalc}, with
-the corresponding combination of resolvents. The location of the poles is used here as a quoted
-result and is not formalised, and poles of higher order, which would require multiplicativity, are
-not covered. Separately, for diagonal operators on $\ell^2$ with eigenvalues
+the subdiagonal approximants $r_{[n,n+k]}$ with $1\le k\le4$ lie in $\{\Re z<0\}$. All poles of
+every Pad\'e approximant $r_{[p,q]}=P/Q$ are simple. Indeed, if $Q(z_0)=0$, then evaluating the
+identity of Theorem~\ref{thm:wronskian} at $z_0$ gives
+$-P(z_0)Q'(z_0)=(-1)^p\,p!\,q!\,((p+q)!)^{-2}z_0^{p+q}$, which is nonzero because $Q(0)=1$ forces
+$z_0\neq0$; hence $Q'(z_0)\ne0$ and $P(z_0)\ne0$, so $z_0$ is a simple zero of $Q$ and not a zero
+of $P$. Consequently the formula identifies $r_{[n,n+k]}(tA)$, $t>0$, defined through
+\eqref{bcalc}, with the corresponding combination of resolvents. The location of the poles is used
+here as a quoted result and is not formalised; the polynomial identity of
+Theorem~\ref{thm:wronskian} is formalised, while the two-line deduction of simplicity above is
+given only on paper. Rational functions with multiple poles, which would require multiplicativity,
+are not covered by the formalisation. Separately, for diagonal operators on $\ell^2$ with eigenvalues
 $\lambda_k\in\overline{\C}_+$, the formalisation contains a direct instance of the abstract
 operator calculus (the bounded sesquilinear form and its Riesz representation) whose form is
 defined by coordinatewise multiplication, and verifies that it acts by multiplication by
@@ -575,7 +587,22 @@ diverges as $n\to\infty$ because $\alpha>0$.
 \end{proof}
 
 Passing from the finite-dimensional family of Corollary~\ref{cor:family} to a single unbounded
-generator on a separable Hilbert space is a standard direct-sum argument. We first give the proof
+generator on a separable Hilbert space is a standard direct-sum argument. For an unbounded operator
+we use the following definition. Let $A$ be a closed operator on a Hilbert space $H$ such that $-A$
+generates a bounded $C_0$-semigroup, and let $h>0$ and $p\ge1$. The zeros $z_1,\dots,z_p$ of
+$Q_{p,p}=P_p$ lie in $\{\Re z<0\}$ by Ehle's theorem, and they are simple by
+Remark~\ref{rem:bcalcres}. Hence
+$Q_{p,p}(hA)=c_{p,p}h^p\prod_{k=1}^p(A-z_k/h)$, with domain $\dom(A^p)$, is a product of operators
+$-z_k/h+A$ with $-z_k/h\in\C_+\subset\rho(-A)$, and it maps $\dom(A^p)$ bijectively onto $H$ with
+bounded inverse. We set
+\[
+r_{[p,p]}(hA):=P_{p,p}(hA)\,Q_{p,p}(hA)^{-1},
+\]
+which is defined on all of $H$ since $Q_{p,p}(hA)^{-1}$ maps $H$ onto $\dom(A^p)$. Writing
+$r_{[p,p]}(z)=r_{[p,p]}(\infty)+\sum_{k=1}^pa_k(z-z_k)^{-1}$, the identity of polynomials
+$P_{p,p}(z)=r_{[p,p]}(\infty)Q_{p,p}(z)+\sum_ka_k\,c_{p,p}\prod_{l\ne k}(z-z_l)$ applied to $hA$ shows that
+$r_{[p,p]}(hA)=r_{[p,p]}(\infty)I+\sum_ka_kh^{-1}(-z_k/h+A)^{-1}\in\Lin(H)$. For bounded $A$ this is
+the usual rational functional calculus. We first give the proof
 on paper; Proposition~\ref{prop:singleformal} below is a variant in which every step except the
 identification of the generator is formalised.
 
@@ -600,17 +627,18 @@ routine verification shows that the generator of $(T(t))_{t\ge 0}$ coincides wit
 particular, for every $\lambda\in\C_+$ we have $(\lambda+A)^{-1}=\bigoplus_i(\lambda-G_i)^{-1}$ and
 $\|(\lambda+A)^{-l}\|\le K(\Re\lambda)^{-l}$ for all $l\ge 1$.
 
-Now since $r:=r_{[p,p]}$ is $\mathcal A$-stable, all of its poles $z_1,\dots,z_s$ lie in the open
-left half-plane $\{\Re z<0\}$. Expanding $r$ in partial fractions as
-$r(z)=r(\infty)+\sum_{k,l}a_{kl}(z-z_k)^{-l}$, we see that within the functional calculus for $A$,
+Now since $r:=r_{[p,p]}$ is $\mathcal A$-stable, all of its poles $z_1,\dots,z_p$ lie in the open
+left half-plane $\{\Re z<0\}$, and they are simple. Expanding $r$ in partial fractions as
+$r(z)=r(\infty)+\sum_{k}a_{k}(z-z_k)^{-1}$, we see from the definition of $r(hA)$ given before
+the theorem that
 \[
-r(hA)=r(\infty)I+\sum_{k,l}a_{kl}h^{-l}\bigl(-z_k/h+A\bigr)^{-l}
+r(hA)=r(\infty)I+\sum_{k}a_{k}h^{-1}\bigl(-z_k/h+A\bigr)^{-1}
 =\bigoplus_i r(-hG_i),
 \]
-which defines a bounded operator on $H$ with
-$\|r(hA)\|\le|r(\infty)|+K\sum_{k,l}|a_{kl}|\,|\Re z_k|^{-l}<\infty$. Consequently,
-$r(hA)^m=\bigoplus_ir(-hG_i)^m$ and therefore $\|r(hA)^m\|\ge\|r(-hG_i)^m\|$ for every index $i$ and
-every $m\ge 1$. Invoking Corollary~\ref{cor:family}, we conclude that
+a bounded operator on $H$ with
+$\|r(hA)\|\le|r(\infty)|+K\sum_{k}|a_{k}|\,|\Re z_k|^{-1}$. Consequently
+$r(hA)^m=\bigoplus_ir(-hG_i)^m$, and therefore $\|r(hA)^m\|\ge\|r(-hG_i)^m\|$ for every
+index $i$ and every $m\ge 1$. Invoking Corollary~\ref{cor:family}, we conclude that
 $\sup_{m\ge 1}\|r(hA)^m\|=\infty$.
 \end{proof}
 
@@ -1086,8 +1114,9 @@ of Saff and Varga \cite[Theorem~2.2]{SaffVarga1975zeros} shows that for $1\le k\
 $n\ge0$ all poles of $r_{[n,n+k]}$ lie in the open left half-plane $\{\Re z<0\}$; this is sharp,
 since $Q_{0,5}=P^{+}_{5,0}$ has zeros in the right half-plane. For every fixed $k\ge5$,
 \cite[Theorem~2.3]{SaffVarga1975zeros} yields a threshold $n_*(k)$ such that all poles of
-$r_{[n,n+k]}$ lie in $\{\Re z<0\}$ for $n>n_*(k)$; in what follows $n_*(k)$ denotes the smallest
-such threshold, with $n_*(k)=-1$ for $k\le4$.
+$r_{[n,n+k]}$ lie in $\{\Re z<0\}$ for $n>n_*(k)$; in what follows $n_*(k)\ge-1$ denotes the
+smallest such threshold. Thus $n_*(k)=-1$ for $1\le k\le4$, and the condition $n>n_*(k)$ then
+means $n\ge0$, including $n=0$.
 
 \emph{Numerical observations.} An exact arithmetic Routh--Hurwitz test gives the smallest
 thresholds $n_*(5),\dots,n_*(14)=0,2,6,10,16,24,33,44,58,74$. Along the third
@@ -1135,11 +1164,14 @@ Every declaration below is given by its full name with the root namespace
 \lean{OperatorTheoryNotes} omitted; the first component is the module, and inner namespaces such as
 \lean{AnalyticBesovCalculus.HilbertBesovGenerator} and \texttt{SubdiagonalPadeWronskian.SubPadeComplete}
 are written out. Some formal statements carry technical hypotheses that are automatic in the text.
-\lean{AnalyticBesovCalculus.bNorm_mul_le} assumes, besides $f,g\in\Bes$, that the function
-$\alpha\mapsto\sup_\beta|(fg)'(\alpha+i\beta)|$ is integrable on $(0,\infty)$, and
-\lean{AnalyticBesovCalculus.bNorm_dilation} assumes that $f$ and its dilate $f(t\,\cdot)$ have the
-same supremum norm, which holds on $\C_+$ because $z\mapsto tz$ maps $\C_+$ onto itself.
-\lean{AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive} concerns
+Membership in $\Bes$ is the predicate \lean{AnalyticBesovCalculus.MemBesov} (holomorphy on $\C_+$,
+boundedness of $f$ and of $f'$ on each vertical line, integrability of the column supremum).
+\lean{AnalyticBesovCalculus.bNorm_mul_le} and \lean{AnalyticBesovCalculus.bNorm_dilation} assume
+only $f,g\in\Bes$ and $t>0$; the closure of $\Bes$ under products and dilations is
+\lean{AnalyticBesovCalculus.MemBesov.mul} and \lean{AnalyticBesovCalculus.MemBesov.dilation}, and the
+equality of supremum norms is \lean{AnalyticBesovCalculus.supNorm_dilation}.
+
+{\sloppy\noindent\lean{AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive} concerns
 the direct diagonal instance described after Proposition~\ref{prop:bcalc}, which multiplies by
 $f(1+\lambda_k)$; it does not formalise the reduction of \eqref{bcalc} to $f(\lambda_k)$.
 The formal counterparts of Remark~\ref{rem:bcalcres} concern the calculus
@@ -1155,11 +1187,11 @@ as \texttt{towerMu (2 * n + 1)}.
 \lean{SubdiagonalPadeAllOrders.third_subdiag_ratio_gt_one} takes $Q_{n,n+3}(it)\ne0$ as a
 hypothesis, which in the text is supplied by \cite[Theorem~2.2]{SaffVarga1975zeros} (not
 formalised), whereas \lean{SubdiagonalPadeAllOrders.third_subdiag_not_contractive} proves
-unconditionally that at $z=i$ either $Q_{n,n+3}(i)=0$ or $|r_{[n,n+3]}(i)|>1$.
+unconditionally that at $z=i$ either $Q_{n,n+3}(i)=0$ or $|r_{[n,n+3]}(i)|>1$.\par}
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.73\textwidth}}
 \textbf{Statement} & \textbf{Module and identifier}\\ \hline\endhead
-Prop.~\ref{prop:besovalg} & \lean{AnalyticBesovCalculus.bNorm_mul_le}, \lean{AnalyticBesovCalculus.bNorm_dilation}\\
+Prop.~\ref{prop:besovalg} & \lean{AnalyticBesovCalculus.MemBesov.mul}, \lean{AnalyticBesovCalculus.MemBesov.dilation}, \lean{AnalyticBesovCalculus.bNorm_mul_le}, \lean{AnalyticBesovCalculus.bNorm_dilation}, \lean{AnalyticBesovCalculus.supNorm_dilation}, \lean{AnalyticBesovCalculus.aestronglyMeasurable_colSup_Ioi}\\
 Prop.~\ref{prop:bcalc} & \lean{PlancherelBesovBridge.norm_bCalculus_besovGenerator_le}, \lean{PlancherelBesovBridge.norm_besovPairing_le}, \lean{AnalyticBesovCalculus.HilbertBesovGenerator.bCalculus_diagonal_apply_of_accretive}\\
 Remark~\ref{rem:bcalcres} & \lean{BesovRationalReproducingAndInfinitePade.memBesov_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.colSup_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.b0Seminorm_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.valueAtInfinity_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.resolvent_resolvent_eq_integral}, \lean{BesovRationalReproducingAndInfinitePade.integral_cexp_mul_inv_sq}, \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_inv_add}, \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_add}, \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_const_mul}, \lean{BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_simpleRational}\\
 Lemma~\ref{lem:residue} & \lean{CogeneratorAndDiagonalPade.padeCoeff_ratio}, \lean{CogeneratorAndDiagonalPade.hasDerivAt_padeR}, \lean{CogeneratorAndDiagonalPade.padeR_zero}, \lean{CogeneratorAndDiagonalPade.padeNum_ratio_eq}\\
@@ -1188,7 +1220,8 @@ Not formalised: the theorems of Ehle and of Saff and Varga on the zeros of Pad\'
 used in Corollaries~\ref{cor:family} and~\ref{cor:imag}, in Remark~\ref{rem:bcalcres} and in
 Section~\ref{sec:open}; the identification of the generator of the infinite Hilbert direct sum with
 $-A=\bigoplus_i G_i$ and of $r_{[p,p]}(hA)$ with $\bigoplus_i r_{[p,p]}(-hG_i)$ in
-Theorem~\ref{thm:single} and Proposition~\ref{prop:singleformal}; the multiplicativity of the
+Theorem~\ref{thm:single} and Proposition~\ref{prop:singleformal}; the deduction of the simplicity
+of the poles of $r_{[p,q]}$ from Theorem~\ref{thm:wronskian} in Remark~\ref{rem:bcalcres}; the multiplicativity of the
 $\Bes$-calculus on Hilbert spaces and its extension to bounded, non-contractive semigroups; the Pad\'e remainder constant invoked in the paper proof of the third identity of
 Theorem~\ref{thm:imag} (for which the formal proof substitutes a direct binomial-coefficient
 evaluation); and all numerical observations in Section~\ref{sec:open}.
