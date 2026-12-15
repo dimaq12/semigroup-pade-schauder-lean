@@ -17,8 +17,8 @@ uniformly bounded. For subdiagonal approximants $r_{[n,n+k]}$ we prove the Padé
 for all orders. Finally we answer a question of Zwart: for a conditional Schauder basis
 $(e_n)_{n \ge 1}$ of a complex Banach space $X$, the diagonal operators with eigenvalues
 $-1 \pm i y_k$, $y_1 = 1$, $y_{k+1} = y_k^2 + 1$, do not generate $C_0$-semigroups (window variation
-criterion). The library also contains a self-contained $\mathcal B$-functional calculus on Hilbert
-spaces.
+criterion). The library also contains the bounded linear map $f\mapsto f(A)$ of the $\mathcal B$-calculus for
+contraction semigroups on Hilbert spaces (its multiplicativity is not formalised).
 
 ## Main results
 
@@ -36,7 +36,7 @@ spaces.
 | the Besov class is closed under products and dilations; $\|fg\|_{\mathcal B} \le \|f\|_{\mathcal B}\|g\|_{\mathcal B}$, $\|f(t\,\cdot)\|_{\mathcal B} = \|f\|_{\mathcal B}$ | `AnalyticBesovCalculus.bNorm_mul_le` |
 | $\mathcal B$-calculus maps $(z+\lambda)^{-1}$ to the resolvent ($\operatorname{Re}\lambda > 0$, contraction semigroups) | `BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_inv_add` |
 | same for $c_0 + \sum_j c_j (z+\lambda_j)^{-1}$ | `BesovRationalReproducingAndInfinitePade.bCalculus_besovGenerator_simpleRational` |
-| block-diagonal $\ell^2$-direct sum $C_0$-semigroup $\bigoplus_i e^{tG_i}$ (uniformly bounded) and blockwise Padé operators $\bigoplus_i r_{[p,p]}(p(p+1) G_i)$ that fail power-boundedness for every $p \ge 1$ (the unbounded calculus $r_{[p,p]}(hA)$ is paper-level) | `BesovRationalReproducingAndInfinitePade.single_hilbert_semigroup_diagonal_pade_unbounded_all_orders` |
+| block-diagonal $\ell^2$-direct sum $C_0$-semigroup $\bigoplus_i e^{tG_i}$ (uniformly bounded) and blockwise Padé operators $\bigoplus_i r_{[p,p]}(-p(p+1) G_i)$ that fail power-boundedness for every $p \ge 1$ (the unbounded calculus $r_{[p,p]}(hA)$ is paper-level) | `BesovRationalReproducingAndInfinitePade.single_hilbert_semigroup_diagonal_pade_unbounded_all_orders` |
 
 All names are in the namespace `OperatorTheoryNotes`; the first component is the module, followed
 by the inner namespace where there is one. The appendix of the paper states precisely which steps

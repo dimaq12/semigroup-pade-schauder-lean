@@ -130,7 +130,7 @@ $r_{[p,p]}(\infty)=(-1)^p$) and thus lies in the critical boundary case. For $p=
 whether the logarithmic factor in the Hilbert-space bound could be omitted was equivalent to the
 long-standing problem of power boundedness of the Cayley transform of a bounded $C_0$-semigroup
 generator, and closely tied to deLaubenfels' inverse generator problem. Very recently, Lorist,
-Meyries, and Veraar \cite[Theorem~1.4 and Corollary~1.5]{LoristMeyriesVeraar2026Inverse} settled
+Meyries, and Veraar \cite[Theorems~1.2 and~1.4, Corollary~1.5]{LoristMeyriesVeraar2026Inverse} settled
 both problems in the negative, constructing an exponentially stable $C_0$-semigroup on a separable
 Hilbert space for which $\|\mathsf C_h(G)^m\|$ grows at least like $(\log\log m)^\alpha$ as
 $m\to\infty$. At the heart of their argument lies an explicit finite-dimensional basis construction
@@ -139,7 +139,7 @@ there exists a basis of $\C^{2n}$ whose partial-sum projections are bounded in E
 norm by $1+5\alpha/(1-\alpha)$, while its alternating sign multiplier has norm comparable to
 $n^\alpha$.
 
-In a companion note motivated by \cite{LoristMeyriesVeraar2026Inverse}, Zwart \cite{Zwart2026note}
+In a follow-up note motivated by \cite{LoristMeyriesVeraar2026Inverse}, Zwart \cite{Zwart2026note}
 showed that the doubly exponential sequence $y_1=1$, $y_{k+1}=y_k^2+1$ already produces a direct
 counterexample to the inverse generator problem on any Hilbert space equipped with a conditional
 Schauder basis, up to passing between the eigenvalues $\mu_k=-1+iy_k$ and their complex conjugates
@@ -168,9 +168,10 @@ an $\ell^2$-direct sum yields a single closed, densely defined operator $A$ on a
 space whose semigroup $(e^{-tA})_{t\ge 0}$ obeys the same uniform bound and satisfies
 $\sup_{m\ge 1}\|r_{[p,p]}(hA)^m\|=\infty$ (Theorem~\ref{thm:single}). For $p=1$, this recovers a
 qualitative form of \cite[Corollary~1.5]{LoristMeyriesVeraar2026Inverse}; for all $p\ge 1$, it
-implies via Proposition~\ref{prop:nocalc} that the $O(\log m)$ bound of
-\cite[Theorem~1.3]{GomilkoTomilov2024Rational} for $\|r_{[p,p]}(h\,\cdot)^m\|_{\Bes}$ cannot be
-improved to $O(1)$.
+shows that the operator bound $O(\log m)$ of
+\cite[Theorem~1.3]{GomilkoTomilov2024Rational} cannot be improved to $O(1)$ for $r_{[p,p]}$. (For the norms
+$\|r_{[p,p]}(h\,\cdot)^m\|_{\Bes}$ and $p=1$ the logarithm is already known to be optimal
+\cite[Lemma~5.1]{BattyGomilkoTomilov2021JFA}.)
 
 In Section~\ref{sec:subdiag}, we turn to the algebraic structure of general and subdiagonal Pad\'e
 approximants $r_{[p,q]}=P_{p,q}/Q_{p,q}$. We prove the Pad\'e--Wronskian identity
@@ -218,7 +219,7 @@ and~\ref{sec:zwart}. Analytical steps carried out only on paper---most notably t
 finite-dimensional block family to an unbounded generator on an infinite-dimensional Hilbert direct
 sum in Theorem~\ref{thm:single}---as well as the numerical experiments in Section~\ref{sec:open},
 are explicitly identified as such both in the text and in Appendix~\ref{app:lean}. The Lean sources
-are available at \url{https://github.com/dimaq12/semigroup-pade-schauder-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173368}), with the companion library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173375}).
+are available at \url{https://github.com/dimaq12/semigroup-pade-schauder-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173367}), with the companion library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.24958342}).
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -732,13 +733,13 @@ For generators of bounded $C_0$-semigroups on Hilbert spaces with uniform bound 
 $\Bes$-calculus provides a homomorphism with constant $C=\pi K^2$
 \cite{BattyGomilkoTomilov2021BesovMathAnn,GomilkoTomilov2024Rational}. Proposition~\ref{prop:nocalc}
 therefore implies that $\sup_{m\ge 1}\|r_{[p,p]}(h\,\cdot)^m\|_\Bes=\infty$; in particular, the
-logarithmic upper bound $O(\log m)$ of \cite[Theorem~1.3]{GomilkoTomilov2024Rational} cannot be
-improved to $O(1)$ for diagonal Pad\'e approximants of any order $p\ge 1$.
+logarithmic upper bound for these norms \cite[Corollary~2.7]{GomilkoTomilov2024Rational} cannot be
+improved to $O(1)$ (for $p=1$ see already \cite[Lemma~5.1]{BattyGomilkoTomilov2021JFA}) for diagonal Pad\'e approximants of any order $p\ge 1$.
 \end{rem}
 
 \begin{rem}[Geometric frequencies]\label{rem:geom}
-It is worth emphasising that the doubly exponential growth of $(y_k)$ cannot be relaxed to
-geometric growth in this construction. Indeed, consider $\lambda'_k:=(-1+i3^k)^{-1}$ and define
+As pointed out in \cite[Remark~2.3]{LoristMeyriesVeraar2026Inverse}, the doubly exponential growth of $(y_k)$ is essential in this
+construction; we check that geometric growth does not suffice. Consider $\lambda'_k:=(-1+i3^k)^{-1}$ and define
 $G_n^{\rm geo}z_j:=\lambda'_{j+2n+2}z_j$ for $1\le j\le2n$. Because $3^k\equiv(-1)^k\pmod4$, at the
 time $t_n:=\frac\pi2 3^{4n+2}$ every exponential factor $e^{t_n\lambda'_{k}}$ ($2n+3\le k\le 4n+2$)
 lies within distance $\pi/81$ of $-i(-1)^{k}$. Combining \eqref{mult1} and \eqref{mult3} then yields
@@ -834,6 +835,7 @@ For all integers $n\ge0$ and all $t\in\R$,
 |Q_{n,n+3}(it)|^2-|P_{n,n+3}(it)|^2&=\Bigl(\frac{n!}{(2n+3)!}\Bigr)^2t^{2n+4}\bigl(t^2-(n+1)(n+3)\bigr).
 \end{align*}
 \end{thm}
+For $k=1$ this identity is \cite[Theorem~3.4]{JiaoSunWu2026}.
 \begin{proof}
 Write $q=n+k$ with $k\in\{1,2,3\}$. Since $p=n<q$, the term $Q(z)Q(-z)$ strictly dominates
 $P(z)P(-z)$ at infinity, so $F:=F_{n,q}$ is an even polynomial of exact degree $2q$ with leading
@@ -1039,7 +1041,8 @@ Notice that for fixed $t\ge 1$, the damping factor $|e^{\lambda_k t}|=e^{-t/(1+z
 from negligible to order $1$ near $z_k\sim\sqrt{t}$, whereas the chord differences
 $|\lambda_{k+1}-\lambda_k|\approx z_k^{-1}-z_{k+1}^{-1}$ make $t|\lambda_{k+1}-\lambda_k|$ small
 only once $z_k\gtrsim t$. Thus the potentially dangerous frequencies at time $t$ are precisely those
-lying in the intermediate window $[\sqrt{t},t]$, leading to the following exact characterisation.
+lying in the intermediate window $[\sqrt{t},t]$ (the transition region of
+\cite[Remark~2.3]{LoristMeyriesVeraar2026Inverse}), leading to the following exact characterisation.
 
 \begin{thm}\label{thm:window}
 Let $(z_k)_{k\ge 0}$ be a sequence of real numbers satisfying $z_0>0$ and $z_{k+1}\ge z_k+\ep$ for
@@ -1126,10 +1129,12 @@ subdiagonal $k=3$, numerical evaluation gives
 \text{for }n=5,10,20,
 \]
 in agreement with Theorem~\ref{thm:imag}, while numerical quadrature of the Besov
-seminorm $\|r_{[n,n+k]}\|_{\Bq}$ remains near $1.25$, $1.08$, and $1.03$ for $k=1,2,3$ across the
-computed range of $n$, with no visible growth in $n$.
+seminorm $\|r_{[n,n+k]}\|_{\Bq}$ increases slowly from $1.22$ ($n=2$) to about $1.3$ for $k=1$ and stays
+near $1.06$ and $1.02$ for $k=2$ and $k=3$ over the computed range of $n$.
 
-These findings motivate the following two problems.
+For $k=1$ the uniform bound $\sup_n\|r_{[n,n+1]}\|_{\Bq}<\infty$ was singled out by Gomilko and Tomilov
+\cite[after Lemma~2.13]{GomilkoTomilov2024Rational}, who observed that it removes the logarithm and wrote
+that it is ``out of reach'' at the moment. These findings motivate the following two problems.
 
 \begin{problem}\label{op4}
 Let $k\ge1$ be fixed, and let $n_*(k)$ be the pole threshold defined above. Determine whether
